@@ -13,7 +13,7 @@ interface AnnouncementBarProps {
 
 export function AnnouncementBar({
   initialAnnouncement,
-  initialEnabled = true,
+  initialEnabled = false,
   initialLink = '',
 }: AnnouncementBarProps) {
   const [isDismissed, setIsDismissed] = useState(false);
@@ -24,11 +24,11 @@ export function AnnouncementBar({
     isLoading,
   } = useSettings();
 
-  // Prefer client settings if available and non-empty, else initial server props
+  // Prefer client settings if loaded, else initial server props
   const rawAnnouncement = (clientAnnouncement?.trim() || initialAnnouncement?.trim() || '');
-  const isEnabled = isLoading
-    ? (initialEnabled ?? true)
-    : (clientEnabled !== undefined ? clientEnabled : (initialEnabled ?? true));
+  const isEnabled = !isLoading && clientEnabled !== undefined
+    ? clientEnabled
+    : (initialEnabled ?? false);
   const linkHref = (clientLink?.trim() || initialLink?.trim() || '');
 
   // Session dismiss check:

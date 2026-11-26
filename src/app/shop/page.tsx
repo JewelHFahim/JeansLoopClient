@@ -35,13 +35,13 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
   if (category) {
     const formattedCat = category.charAt(0).toUpperCase() + category.slice(1);
-    title = `${formattedCat} Collection | JeansLoop`;
+    title = `${formattedCat} Collection`;
     description = `Explore our premium ${formattedCat} collection with precision fit and authentic craftsmanship.`;
   } else if (hasDiscount) {
-    title = 'Exclusive Deals & Discounts | JeansLoop';
+    title = 'Exclusive Deals & Discounts';
     description = 'Limited time special discounts and offers on premium denim jeans and export clothing.';
   } else if (keyword) {
-    title = `Search: "${keyword}" | JeansLoop`;
+    title = `Search: "${keyword}"`;
     description = `Search results for "${keyword}" across our premium denim and apparel collection.`;
   }
 
@@ -49,13 +49,13 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     title,
     description,
     openGraph: {
-      title: `${title} | JeansLoop`,
+      title,
       description,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | JeansLoop`,
+      title,
       description,
     },
   };
