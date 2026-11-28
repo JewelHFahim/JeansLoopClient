@@ -5,15 +5,14 @@ import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Slider } from '@/lib/api-types';
 
 const defaultSlides: Slider[] = [
   {
     _id: 'default-1',
     title: 'Elevate Your Everyday',
-    subtitle: 'Premium menswear designed for the modern gentleman. Discover quality craftsmanship and contemporary style.',
+    subtitle: 'Premium menswear crafted with precision. Discover modern silhouettes, superior selvedge denim, and effortless style.',
     image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?q=80&w=1920&auto=format&fit=crop',
     primaryCta: { text: 'Browse Denim', href: '/shop?category=jeans' },
     secondaryCta: { text: 'All Collections', href: '/shop' },
@@ -23,7 +22,7 @@ const defaultSlides: Slider[] = [
   {
     _id: 'default-2',
     title: 'Precision Tailoring',
-    subtitle: 'Sharp silhouettes and premium fabrics designed for professionals who demand excellence in every detail.',
+    subtitle: 'Sharp silhouettes and refined fabrics engineered for discerning professionals who demand unmatched comfort and elegance.',
     image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?q=80&w=1920&auto=format&fit=crop',
     primaryCta: { text: 'Explore Trousers', href: '/shop?category=trouser' },
     secondaryCta: { text: 'View Catalog', href: '/shop' },
@@ -36,11 +35,16 @@ interface HeroSliderProps {
   initialSliders?: Slider[];
 }
 
+const AUTOPLAY_DELAY = 5500;
+
 export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
-    Autoplay({ delay: 6000, stopOnInteraction: false }),
-  ]);
+  const [autoplay] = useState(() =>
+    Autoplay({ delay: AUTOPLAY_DELAY, stopOnInteraction: false })
+  );
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, duration: 25 }, [autoplay]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
 
   const slides = initialSliders.length > 0 ? initialSliders : defaultSlides;
 
@@ -51,75 +55,157 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
 
   useEffect(() => {
     if (!emblaApi) return;
+    setScrollSnaps(emblaApi.scrollSnapList());
     emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
     onSelect();
   }, [emblaApi, onSelect]);
 
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  const scrollTo = useCallback(
+    (index: number) => {
+      if (emblaApi) emblaApi.scrollTo(index);
+    },
+    [emblaApi]
+  );
+
   return (
-    <div className="relative overflow-hidden bg-black text-white">
+    <section aria-label="Featured Hero Slider" className="relative w-full bg-neutral-950 text-white overflow-hidden">
+      {/* Embla Viewport */}
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex">
-          {slides.map((slide, index) => (
-            <div key={slide._id || index} className="relative min-w-full flex-[0_0_100%] h-[500px] md:h-[650px]">
-              {/* Background image */}
-              <Image
-                src={slide.image}
-                alt={slide.title}
-                fill
-                priority={index === 0}
-                className="object-cover opacity-60"
-                sizes="100vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-
-              {/* Slide Content */}
-              <div className="relative container mx-auto h-full px-6 flex flex-col justify-end pb-16 md:pb-24 max-w-4xl">
-                <div className="inline-block bg-white text-black text-[9px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-4 w-fit">
-                  New Season Arrival
+          {slides.map((slide, index) => {
+            const isActive = selectedIndex === index;
+            return (
+              <div
+                key={slide._id || index}
+                className="relative min-w-full flex-[0_0_100%] h-[400px] sm:h-[450px] md:h-[480px] lg:h-[500px]"
+              >
+                {/* Background image with subtle ken-burns zoom when active */}
+                <div className="absolute inset-0 overflow-hidden">
+                  <Image
+                    src={slide.image}
+                    alt={slide.title}
+                    fill
+                    priority={index === 0}
+                    className={`object-cover transition-transform duration-1000 ease-out ${
+                      isActive ? 'scale-105' : 'scale-100'
+                    }`}
+                    sizes="100vw"
+                  />
                 </div>
-                <h1 className="text-3xl md:text-6xl font-black uppercase italic tracking-tighter leading-none mb-4 drop-shadow-md">
-                  {slide.title}
-                </h1>
-                {slide.subtitle && (
-                  <p className="text-xs md:text-sm font-medium text-neutral-300 max-w-xl mb-8 leading-relaxed">
-                    {slide.subtitle}
-                  </p>
-                )}
 
-                <div className="flex flex-wrap gap-4">
-                  {slide.primaryCta && (
-                    <Link href={slide.primaryCta.href}>
-                      <Button className="h-12 px-8 bg-white text-black hover:bg-neutral-200">
-                        {slide.primaryCta.text} <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  )}
-                  {slide.secondaryCta && (
-                    <Link href={slide.secondaryCta.href}>
-                      <Button variant="outline" className="h-12 px-8 border-white text-white hover:bg-white hover:text-black">
-                        {slide.secondaryCta.text}
-                      </Button>
-                    </Link>
-                  )}
+                {/* Modern Directional Lighting Gradient (Soft, photographic, readable without muddying the image) */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent" />
+
+                {/* Content Container */}
+                <div className="relative container mx-auto h-full px-5 sm:px-8 md:px-12 flex flex-col justify-center">
+                  <div className="max-w-xl lg:max-w-2xl pt-4">
+                    {/* Minimalist Kicker / Tag */}
+                    <div className="inline-flex items-center gap-2 mb-3">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[10px] md:text-xs font-medium uppercase tracking-[0.25em] text-white/80">
+                        New Season Drop
+                      </span>
+                    </div>
+
+                    {/* Headline - Clean, architectural sans-serif with refined tracking */}
+                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.1] mb-3 md:mb-4">
+                      {slide.title}
+                    </h1>
+
+                    {/* Subtitle */}
+                    {slide.subtitle && (
+                      <p className="text-xs sm:text-sm text-neutral-300 font-normal leading-relaxed mb-6 md:mb-8 line-clamp-2 sm:line-clamp-3 max-w-lg">
+                        {slide.subtitle}
+                      </p>
+                    )}
+
+                    {/* Action Buttons */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {slide.primaryCta && (
+                        <Link
+                          href={slide.primaryCta.href}
+                          className="group inline-flex items-center justify-center gap-2 h-10 md:h-11 px-6 rounded-full bg-white text-neutral-900 hover:bg-neutral-100 text-xs font-semibold tracking-wider uppercase transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                        >
+                          <span>{slide.primaryCta.text}</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                        </Link>
+                      )}
+                      {slide.secondaryCta && (
+                        <Link
+                          href={slide.secondaryCta.href}
+                          className="inline-flex items-center justify-center h-10 md:h-11 px-6 rounded-full border border-white/30 hover:border-white text-white hover:bg-white/10 text-xs font-semibold tracking-wider uppercase backdrop-blur-sm transition-all duration-200 active:scale-95"
+                        >
+                          {slide.secondaryCta.text}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* Slide Indicators */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => emblaApi?.scrollTo(i)}
-            className={`h-1.5 transition-all rounded-none ${
-              selectedIndex === i ? 'w-8 bg-white' : 'w-2 bg-white/40'
-            }`}
-          />
-        ))}
+      {/* Modern Floating Bottom Controls Bar */}
+      <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 pointer-events-none">
+        <div className="container mx-auto px-5 sm:px-8 md:px-12 flex items-center justify-between">
+          {/* Slide Progress / Counter */}
+          <div className="pointer-events-auto flex items-center gap-4 bg-black/40 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full">
+            {/* Numerical Fraction Counter (e.g., 01 / 02) */}
+            <div className="flex items-center text-[11px] font-mono tracking-widest text-white/70">
+              <span className="font-semibold text-white">
+                {String(selectedIndex + 1).padStart(2, '0')}
+              </span>
+              <span className="mx-1.5 opacity-40">/</span>
+              <span>{String(slides.length).padStart(2, '0')}</span>
+            </div>
+
+            {/* Segmented Indicator Bars */}
+            <div className="flex items-center gap-1.5">
+              {slides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => scrollTo(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    selectedIndex === i
+                      ? 'w-6 md:w-8 bg-white'
+                      : 'w-2 bg-white/30 hover:bg-white/60'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Minimalist Glass Prev/Next Arrows */}
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              onClick={scrollPrev}
+              aria-label="Previous slide"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/40 backdrop-blur-md text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              onClick={scrollNext}
+              aria-label="Next slide"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/40 backdrop-blur-md text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
