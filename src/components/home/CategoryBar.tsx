@@ -70,7 +70,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
   // Skeleton state
   if (isLoading) {
     return (
-      <div className={`container bg-red-500 mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-8 md:mb-12 ${className}`}>
+      <div className={`container mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-2 sm:mb-3 ${className}`}>
         <div className="max-w-4xl mx-auto bg-white/65 backdrop-blur-2xl border border-white/60 rounded-3xl p-3 sm:p-4 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.7)] ring-1 ring-black/5">
           <div className="flex items-center justify-center gap-4 sm:gap-6 md:gap-8 overflow-hidden py-1">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -89,10 +89,10 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
   if (categoryList.length === 0) return null;
 
   return (
-    <div className={`container mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-8 md:mb-12 ${className}`}>
+    <div className={`container mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-2 sm:mb-3 ${className}`}>
       <div className="relative max-w-4xl mx-auto">
         {/* Floating Capsule Container with Frosted Glass Effect */}
-        <div className="relative bg-transparent backdrop-blur-md border border-white/60 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 md:p-4 shad ow-[0_16px_45px_-12px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.8)] ring-1 ring-black/5 transition-all duration-300">
+        <div className="relative bg-transparent backdrop-blur-md border border-white/60 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 md:p-4 shadow-[0_16px_45px_-12px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.8)] ring-1 ring-black/5 transition-all duration-300">
           
           {/* Subtle Desktop Left Arrow */}
           {canScrollLeft && (

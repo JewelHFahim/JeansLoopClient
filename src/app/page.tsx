@@ -12,19 +12,35 @@ async function getHomeData() {
     const [categoriesRes, slidersRes, discountRes, productsRes] = await Promise.all([
       fetch(`${API_URL}/categories`, { next: { revalidate: 60 } }),
       fetch(`${API_URL}/sliders/active`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/products?hasDiscount=true&limit=8`, { next: { revalidate: 60 } }),
+      fetch(`${API_URL}/products?hasDiscount=true&limit=20`, { next: { revalidate: 60 } }),
       fetch(`${API_URL}/products?limit=100`, { next: { revalidate: 60 } }),
     ]);
 
     const categories = categoriesRes.ok ? (await categoriesRes.json()).data : [];
     const sliders = slidersRes.ok ? (await slidersRes.json()).data : [];
-    const discountProducts = discountRes.ok ? (await discountRes.json()).data : [];
+    const rawDiscountProducts = discountRes.ok ? (await discountRes.json()).data : [];
     const allProducts: Product[] = productsRes.ok ? (await productsRes.json()).data : [];
+
+    // Ensure we gather at least 5 discount items if available across the catalog
+    let discountProducts: Product[] = Array.isArray(rawDiscountProducts) ? [...rawDiscountProducts] : [];
+    if (discountProducts.length < 5 && Array.isArray(allProducts)) {
+      const extraDiscounted = allProducts.filter((p) => {
+        const hasDiscountPrice = Boolean(p.discountedPrice && p.discountedPrice > 0 && p.discountedPrice < p.price);
+        const hasDiscountPct = Boolean((p.discountPercentage && p.discountPercentage > 0) || (p.discountAmount && p.discountAmount > 0));
+        const hasComparePrice = Boolean(p.comparePrice && p.comparePrice > p.price);
+        return hasDiscountPrice || hasDiscountPct || hasComparePrice;
+      });
+      for (const p of extraDiscounted) {
+        if (!discountProducts.some((d) => d._id === p._id)) {
+          discountProducts.push(p);
+        }
+      }
+    }
 
     return {
       categories: (categories || []) as Category[],
       sliders: (sliders || []) as Slider[],
-      discountProducts: (discountProducts || []) as Product[],
+      discountProducts: discountProducts,
       allProducts: allProducts || [],
     };
   } catch (err) {
@@ -54,7 +70,7 @@ export default async function HomePage() {
       {/* 2. Quick Category Bar */}
       <CategoryBar categories={categories} />
 
-      {/* 3. Discount Offers Section */}
+      {/* 3. Special Discounts Offers Section */}
       {discountProducts.length > 0 && <DiscountSection products={discountProducts} />}
 
       {/* 4. Categorized Collections (All categories rendered in the 33% / 67% showcase layout) */}
