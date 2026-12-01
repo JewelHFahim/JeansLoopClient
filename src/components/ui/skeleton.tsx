@@ -12,18 +12,16 @@ export function Skeleton({ className }: SkeletonProps) {
 /** Product card skeleton — matches ProductCard layout */
 export function ProductCardSkeleton() {
   return (
-    <div className="border-2 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+    <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
       {/* Image */}
-      <div className="aspect-[3/4] skeleton relative overflow-hidden sweep-loader" />
+      <div className="aspect-[3/4] skeleton relative overflow-hidden sweep-loader border-b border-black/15" />
 
-      {/* Content */}
-      <div className="p-3 space-y-2.5">
-        <Skeleton className="h-2 w-16" />
-        <Skeleton className="h-3.5 w-3/4" />
-        <Skeleton className="h-3 w-2/5" />
-        <div className="flex gap-1.5 pt-1">
+      {/* Compact single-row footer (price + sizes) */}
+      <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2">
+        <Skeleton className="h-4 w-16" />
+        <div className="flex gap-1">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-6 w-8" />
+            <Skeleton key={i} className="h-4 w-5" />
           ))}
         </div>
       </div>

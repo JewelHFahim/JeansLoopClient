@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Assistant } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { Providers } from '@/components/providers';
@@ -9,6 +10,13 @@ import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { FacebookPixel } from '@/components/analytics/FacebookPixel';
 import { PageProgress } from '@/components/layout/PageProgress';
 import { getSiteSettings } from '@/lib/settings';
+
+const assistant = Assistant({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-assistant',
+  display: 'swap',
+});
 
 const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thefirecutter.store';
 const siteUrl = rawSiteUrl.startsWith('http://') || rawSiteUrl.startsWith('https://')
@@ -68,7 +76,7 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={assistant.variable} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-white" suppressHydrationWarning>
         {FB_PIXEL_ID && (
           <>

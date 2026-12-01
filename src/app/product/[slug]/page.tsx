@@ -35,7 +35,7 @@ async function getRelatedProducts(category: string | undefined, currentProductId
       }
     }
 
-    if (items.length < 4) {
+    if (items.length < 5) {
       const fallbackRes = await fetch(`${API_URL}/products?limit=10`, {
         next: { revalidate: 60 },
       });
@@ -51,7 +51,7 @@ async function getRelatedProducts(category: string | undefined, currentProductId
       }
     }
 
-    return items.slice(0, 4);
+    return items.slice(0, 5);
   } catch {
     return [];
   }

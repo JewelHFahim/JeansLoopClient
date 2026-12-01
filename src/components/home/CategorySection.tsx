@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { formatPrice } from '@/lib/utils';
+import { ProductCard } from '@/components/product/ProductCard';
 import type { Category, Product } from '@/lib/api-types';
 import { useSettings } from '@/hooks/useSettings';
 
@@ -134,88 +134,9 @@ export function CategorySection({
         <div className="lg:col-span-8">
           {/* 4 columns and 2 rows = exactly 8 cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 h-full">
-            {cards.map((product) => {
-              const hasDiscount = Boolean(
-                product.discountedPrice &&
-                  product.discountedPrice > 0 &&
-                  product.discountedPrice < product.price
-              );
-              const displayPrice = hasDiscount ? product.discountedPrice! : product.price;
-              const originalPrice = hasDiscount
-                ? product.price
-                : product.comparePrice && product.comparePrice > product.price
-                ? product.comparePrice
-                : null;
-
-              let discountBadge = '';
-              if (product.discountPercentage && product.discountPercentage > 0) {
-                discountBadge = `-${product.discountPercentage}%`;
-              } else if (product.discountAmount && product.discountAmount > 0) {
-                discountBadge = `-৳${product.discountAmount}`;
-              }
-
-              const primaryImage = product.images?.[0] || '/images/placeholder.jpg';
-
-              return (
-                <Link
-                  key={product._id}
-                  href={`/product/${product.slug}`}
-                  className="group flex flex-col justify-between h-full bg-white border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all overflow-hidden"
-                >
-                  {/* Large Product Image relative to card, minimal whitespace */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-100 border-b border-black/15">
-                    {product.images?.length > 0 ? (
-                      <Image
-                        src={primaryImage}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-neutral-400 uppercase">
-                        No Image
-                      </div>
-                    )}
-
-                    {/* Discount Badge */}
-                    {hasDiscount && discountBadge && (
-                      <div className="absolute top-0 left-0 z-10">
-                        <span className="bg-amber-400 text-black text-[9px] font-black px-2 py-0.5 uppercase tracking-wider block border-b-2 border-r-2 border-black">
-                          {discountBadge}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Compact Product Details */}
-                  <div className="p-2 sm:p-2.5 bg-white">
-                    <p className="mb-0.5 text-[8px] font-black text-neutral-400 uppercase tracking-widest truncate">
-                      {product.category}
-                    </p>
-                    <h4 className="font-black text-black uppercase text-[11px] sm:text-xs tracking-tight line-clamp-1 mb-1 group-hover:underline">
-                      {product.name}
-                    </h4>
-
-                    {/* Prices: Current Selling Price + Original Price */}
-                    <div className="flex items-baseline gap-1.5 flex-wrap">
-                      <span
-                        className={`text-xs sm:text-sm font-black ${
-                          hasDiscount ? 'text-amber-600' : 'text-black'
-                        }`}
-                      >
-                        {formatPrice(displayPrice)}
-                      </span>
-                      {originalPrice && (
-                        <span className="text-[10px] text-neutral-400 line-through font-bold">
-                          {formatPrice(originalPrice)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+            {cards.map((product) => (
+              <ProductCard key={product._id} product={product} compact />
+            ))}
 
             {/* 8th Slot: "VIEW MORE" Overlay Card (2nd row, 4th column) */}
             <Link

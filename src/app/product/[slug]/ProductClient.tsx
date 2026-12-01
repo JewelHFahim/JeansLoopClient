@@ -322,7 +322,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
               </button>
             </div>
 
-            <h1 className="text-lg sm:text-xl md:text-2xl font-black uppercase italic tracking-tight text-black leading-snug mb-2">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-black capitalize italic tracking-tight text-black leading-snug mb-2">
               {product.name}
             </h1>
 
@@ -405,31 +405,37 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
           )}
 
           {/* Quantity and Add to Cart */}
-          <div className="border-t border-black/15 pt-4 space-y-3">
-            <div className="flex items-center gap-4">
-              <span className="text-xs font-black uppercase tracking-wider">Quantity:</span>
-              <div className="flex items-center border-2 border-black bg-white">
+          <div className="border-t border-black/15 pt-4">
+            <div className="flex items-center gap-2.5">
+              <div className="inline-flex items-center h-11 border border-black/30 bg-white shrink-0">
                 <button
+                  type="button"
+                  aria-label="Decrease quantity"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-9 h-9 flex items-center justify-center font-black text-base hover:bg-neutral-100"
+                  className="w-9 h-full flex items-center justify-center text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-black transition-colors"
                 >
-                  -
+                  −
                 </button>
-                <span className="w-10 h-9 flex items-center justify-center font-black text-xs border-x-2 border-black bg-black text-white">
+                <span className="w-8 h-full flex items-center justify-center text-xs font-bold text-black tabular-nums select-none">
                   {quantity}
                 </span>
                 <button
+                  type="button"
+                  aria-label="Increase quantity"
                   onClick={() => setQuantity(quantity + 1)}
-                  className="w-9 h-9 flex items-center justify-center font-black text-base hover:bg-neutral-100"
+                  className="w-9 h-full flex items-center justify-center text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-black transition-colors"
                 >
                   +
                 </button>
               </div>
-            </div>
 
-            <Button onClick={handleAddToCart} size="lg" className="w-full gap-2 h-12 text-xs font-black uppercase tracking-wider">
-              <ShoppingBag className="h-4 w-4" /> Add To Shopping Bag
-            </Button>
+              <Button
+                onClick={handleAddToCart}
+                className="flex-1 h-11 gap-2 text-xs font-black uppercase tracking-wider shadow-none"
+              >
+                <ShoppingBag className="h-4 w-4" /> Add To Shopping Bag
+              </Button>
+            </div>
           </div>
 
           {/* Description & Highlights */}
@@ -438,7 +444,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
               <h3 className="text-xs font-black uppercase tracking-widest text-black mb-2">
                 Product Details
               </h3>
-              <p className="text-xs text-neutral-600 font-medium leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-[13px] text-neutral-600 font-medium leading-relaxed whitespace-pre-line">
                 {product.description}
               </p>
             </div>
@@ -535,8 +541,8 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {relatedProducts.slice(0, 4).map((relProduct) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4 md:gap-5">
+            {relatedProducts.slice(0, 5).map((relProduct) => (
               <ProductCard key={relProduct._id} product={relProduct} />
             ))}
           </div>

@@ -106,7 +106,7 @@ export function Navbar({
   }, []);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-black/15 bg-white shadow-sm">
+    <nav className="site-navbar sticky top-0 z-50 border-b border-black/15 bg-white shadow-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         {/* Brand */}
         <Link href="/" className="flex flex-col items-start justify-center group gap-0.5">
