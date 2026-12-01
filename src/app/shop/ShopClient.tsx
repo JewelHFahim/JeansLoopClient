@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -105,7 +105,7 @@ export function ShopClient({
   useEffect(() => {
     const currentParam = searchParams.get('keyword') || '';
     if (debouncedSearch !== currentParam) {
-      updateFilters({ keyword: debouncedSearch || undefined, page: 1 });
+      updateFilters({ keyword: debouncedSearch || undefined, page: 1 }, true);
       if (debouncedSearch && debouncedSearch.trim().length > 1) {
         trackSearch(debouncedSearch.trim());
       }
@@ -166,7 +166,10 @@ export function ShopClient({
     } catch {}
   }, []);
 
-  const updateFilters = (updates: Record<string, string | number | undefined>) => {
+  const updateFilters = (
+    updates: Record<string, string | number | undefined>,
+    replace = false
+  ) => {
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(updates).forEach(([key, val]) => {
       if (val === undefined || val === '') {
@@ -175,7 +178,12 @@ export function ShopClient({
         params.set(key, String(val));
       }
     });
-    router.push(`/shop?${params.toString()}`);
+    const targetUrl = `/shop?${params.toString()}`;
+    if (replace) {
+      router.replace(targetUrl, { scroll: false });
+    } else {
+      router.push(targetUrl, { scroll: false });
+    }
   };
 
   const handleGridChange = (cols: GridOption) => {
@@ -266,8 +274,25 @@ export function ShopClient({
     setSearchInput('');
     setPriceMinInput('');
     setPriceMaxInput('');
-    router.push('/shop');
+    router.push('/shop', { scroll: false });
   };
+
+  const currentQuerySignature = JSON.stringify([
+    category,
+    discount,
+    sort,
+    minPrice,
+    maxPrice,
+    sizeParam,
+    stockStatus,
+    page,
+    limit,
+    debouncedSearch,
+  ]);
+  const initialSignatureRef = useRef<string | null>(null);
+  if (initialSignatureRef.current === null && initialProducts.length > 0) {
+    initialSignatureRef.current = currentQuerySignature;
+  }
 
   // Queries with SSR initialData for instant First Contentful Paint
   const { data: productsData, isLoading } = useQuery({
@@ -288,11 +313,11 @@ export function ShopClient({
       return res.data;
     },
     initialData:
-      initialProducts.length > 0 && page === 1 && !debouncedSearch && !sizeParam && !minPrice && !maxPrice
+      initialProducts.length > 0 && initialSignatureRef.current === currentQuerySignature
         ? {
             success: true,
             data: initialProducts,
-            pagination: initialPagination || { page: 1, limit, total: initialProducts.length, pages: 1 },
+            pagination: initialPagination || { page, limit, total: initialProducts.length, pages: 1 },
           }
         : undefined,
   });

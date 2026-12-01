@@ -3,27 +3,59 @@ import { CategoryBar } from '@/components/home/CategoryBar';
 import { DiscountSection } from '@/components/home/DiscountSection';
 import { CategorySection } from '@/components/home/CategorySection';
 import type { Category, Product, Slider } from '@/lib/api-types';
-import { getSiteSettings } from '@/lib/settings';
+import { getSiteCategories, getSiteSettings } from '@/lib/settings';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
-async function getHomeData() {
+/** Strip heavy detail-only fields (description, sizeChart, highlights, extra images) before serializing cards */
+function toCardProduct(p: Product): Product {
+  return {
+    _id: p._id,
+    name: p.name,
+    slug: p.slug,
+    color: p.color,
+    description: '',
+    highlights: [],
+    price: p.price,
+    comparePrice: p.comparePrice,
+    discountAmount: p.discountAmount,
+    discountPercentage: p.discountPercentage,
+    discountedPrice: p.discountedPrice,
+    category: p.category,
+    images: p.images?.slice(0, 1) || [],
+    variants: (p.variants || []).map((v) => ({
+      sku: v.sku,
+      size: v.size,
+      color: v.color,
+      price: v.price,
+      stock: v.stock,
+    })),
+    sizeChart: [],
+    isDraft: p.isDraft,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  };
+}
+
+async function getHomeData(categories: Category[]) {
   try {
-    const [categoriesRes, slidersRes, discountRes, productsRes] = await Promise.all([
-      fetch(`${API_URL}/categories`, { next: { revalidate: 60 } }),
+    const [slidersRes, discountRes, productsRes] = await Promise.all([
       fetch(`${API_URL}/sliders/active`, { next: { revalidate: 60 } }),
       fetch(`${API_URL}/products?hasDiscount=true&limit=20`, { next: { revalidate: 60 } }),
       fetch(`${API_URL}/products?limit=100`, { next: { revalidate: 60 } }),
     ]);
 
-    const categories = categoriesRes.ok ? (await categoriesRes.json()).data : [];
     const sliders = slidersRes.ok ? (await slidersRes.json()).data : [];
-    const rawDiscountProducts = discountRes.ok ? (await discountRes.json()).data : [];
-    const allProducts: Product[] = productsRes.ok ? (await productsRes.json()).data : [];
+    const rawDiscountProducts: Product[] = discountRes.ok ? (await discountRes.json()).data : [];
+    const rawAllProducts: Product[] = productsRes.ok ? (await productsRes.json()).data : [];
+
+    const allProducts = Array.isArray(rawAllProducts) ? rawAllProducts.map(toCardProduct) : [];
 
     // Ensure we gather at least 5 discount items if available across the catalog
-    let discountProducts: Product[] = Array.isArray(rawDiscountProducts) ? [...rawDiscountProducts] : [];
-    if (discountProducts.length < 5 && Array.isArray(allProducts)) {
+    const discountProducts: Product[] = Array.isArray(rawDiscountProducts)
+      ? rawDiscountProducts.map(toCardProduct)
+      : [];
+    if (discountProducts.length < 5 && allProducts.length > 0) {
       const extraDiscounted = allProducts.filter((p) => {
         const hasDiscountPrice = Boolean(p.discountedPrice && p.discountedPrice > 0 && p.discountedPrice < p.price);
         const hasDiscountPct = Boolean((p.discountPercentage && p.discountPercentage > 0) || (p.discountAmount && p.discountAmount > 0));
@@ -38,15 +70,15 @@ async function getHomeData() {
     }
 
     return {
-      categories: (categories || []) as Category[],
+      categories,
       sliders: (sliders || []) as Slider[],
-      discountProducts: discountProducts,
-      allProducts: allProducts || [],
+      discountProducts,
+      allProducts,
     };
   } catch (err) {
     console.error('Failed to pre-fetch homepage data:', err);
     return {
-      categories: [],
+      categories,
       sliders: [],
       discountProducts: [],
       allProducts: [],
@@ -55,11 +87,11 @@ async function getHomeData() {
 }
 
 export default async function HomePage() {
-  const [homeData, settings] = await Promise.all([
-    getHomeData(),
+  const [settings, categories] = await Promise.all([
     getSiteSettings(),
+    getSiteCategories(),
   ]);
-  const { categories, sliders, discountProducts, allProducts } = homeData;
+  const { sliders, discountProducts, allProducts } = await getHomeData(categories);
   const siteName = settings.title || 'Fire Cutter';
 
   return (

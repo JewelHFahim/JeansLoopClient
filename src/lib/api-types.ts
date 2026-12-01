@@ -76,7 +76,8 @@ export interface ShippingAddress {
 
 export interface Order {
   _id: string;
-  userId: string | { _id: string; name: string; email: string; phone?: string };
+  userId?: string | { _id: string; name: string; email: string; phone?: string };
+  guestEmail?: string;
   items: OrderItem[];
   shippingAddress: ShippingAddress;
   itemsPrice: number;
@@ -94,6 +95,34 @@ export interface Order {
   couponCode?: string;
   bkashNumber?: string;
   bkashTxnId?: string;
+  trackingNumber?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TrackedOrder {
+  _id: string;
+  status: Order['status'];
+  statusHistory: Array<{
+    status: string;
+    changedAt: string;
+    note?: string;
+  }>;
+  items: OrderItem[];
+  shippingAddress: {
+    fullName: string;
+    city: string;
+    street: string;
+    country: string;
+  };
+  itemsPrice: number;
+  shippingPrice: number;
+  discountAmount: number;
+  totalAmount: number;
+  paymentMethod: Order['paymentMethod'];
+  isPaid: boolean;
+  isDelivered: boolean;
+  deliveredAt?: string;
   trackingNumber?: string;
   createdAt: string;
   updatedAt: string;

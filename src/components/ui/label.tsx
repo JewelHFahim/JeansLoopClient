@@ -6,7 +6,7 @@ export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> 
 const Label = React.forwardRef<HTMLLabelElement, LabelProps>(({ className, ...props }, ref) => (
   <label
     ref={ref}
-    className={cn('text-[10px] font-black uppercase tracking-widest text-black flex justify-between select-none', className)}
+    className={cn('text-[10px] font-black uppercase tracking-widest text-black block select-none', className)}
     {...props}
   />
 ));

@@ -9,7 +9,7 @@ import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { FacebookPixel } from '@/components/analytics/FacebookPixel';
 import { PageProgress } from '@/components/layout/PageProgress';
-import { getSiteSettings } from '@/lib/settings';
+import { getSiteCategories, getSiteSettings } from '@/lib/settings';
 
 const assistant = Assistant({
   subsets: ['latin'],
@@ -73,7 +73,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getSiteSettings();
+  const [settings, categories] = await Promise.all([
+    getSiteSettings(),
+    getSiteCategories(),
+  ]);
 
   return (
     <html lang="en" className={assistant.variable} suppressHydrationWarning>
@@ -110,7 +113,7 @@ export default async function RootLayout({
           </>
         )}
         <FacebookPixel />
-        <Providers>
+        <Providers initialSettings={settings} initialCategories={categories}>
           <PageProgress />
           <AnnouncementBar
             initialAnnouncement={settings.announcement}
@@ -121,12 +124,14 @@ export default async function RootLayout({
             initialBrandTitle={settings.title}
             initialTagline={settings.tagline}
             initialLogo={settings.logo}
+            initialCategories={categories}
           />
           <main className="flex-1">{children}</main>
           <Footer
             initialTitle={settings.title}
             initialTagline={settings.tagline}
             initialLogo={settings.logo}
+            initialCategories={categories}
           />
           <WhatsAppButton />
         </Providers>

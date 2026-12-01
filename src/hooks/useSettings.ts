@@ -32,7 +32,7 @@ export function useSettings() {
       const res = await settingsApi.get();
       return res.data.data;
     },
-    staleTime: 30 * 1000,
+    staleTime: 5 * 60 * 1000,
   });
 
   const settings: SiteSettings = {

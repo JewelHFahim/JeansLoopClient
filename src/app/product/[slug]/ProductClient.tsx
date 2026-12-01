@@ -112,6 +112,8 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
   }, [isLightboxOpen, activeImageIndex, productImages]);
 
   const addItem = useCartStore((state) => state.addItem);
+  const openDrawer = useCartStore((state) => state.openDrawer);
+  const maxStock = selectedVariant ? Math.max(1, selectedVariant.stock) : undefined;
 
   const hasDiscount = Boolean(
     product.discountedPrice &&
@@ -170,6 +172,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
     toast.success(
       `"${product.name}"${itemColor !== 'Default' ? ` (${itemColor} / ${itemSize})` : ` (${itemSize})`} added to bag!`
     );
+    openDrawer();
   };
 
   return (
@@ -207,7 +210,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className={`transition-transform duration-150 ease-out ${
                     imageFit === 'contain' ? 'object-contain' : 'object-cover'
-                  } ${isHovered ? 'scale-175' : 'scale-100'}`}
+                  } ${isHovered ? 'scale-[1.75]' : 'scale-100'}`}
                   style={
                     isHovered
                       ? { transformOrigin: `${mousePos.x}% ${mousePos.y}%` }
@@ -322,7 +325,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
               </button>
             </div>
 
-            <h1 className="text-lg sm:text-xl md:text-2xl font-black capitalize italic tracking-tight text-black leading-snug mb-2">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-semibold capitalize tracking-tight text-black leading-snug mb-2">
               {product.name}
             </h1>
 
@@ -387,7 +390,10 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
                     <button
                       key={`${v.sku}_${v.size}_${idx}`}
                       disabled={isOutOfStock}
-                      onClick={() => setSelectedVariant(v)}
+                      onClick={() => {
+                        setSelectedVariant(v);
+                        setQuantity((q) => Math.min(q, Math.max(1, v.stock)));
+                      }}
                       className={`h-11 min-w-[48px] px-3.5 border-2 text-xs font-black uppercase tracking-wider transition-all ${
                         isSelected
                           ? 'border-black bg-black text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)]'
@@ -422,8 +428,11 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-9 h-full flex items-center justify-center text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-black transition-colors"
+                  disabled={maxStock !== undefined && quantity >= maxStock}
+                  onClick={() =>
+                    setQuantity((q) => (maxStock !== undefined ? Math.min(maxStock, q + 1) : q + 1))
+                  }
+                  className="w-9 h-full flex items-center justify-center text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-black disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                 >
                   +
                 </button>

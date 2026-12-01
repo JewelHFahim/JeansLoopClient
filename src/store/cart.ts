@@ -14,6 +14,9 @@ export interface CartItem {
 
 interface CartStore {
   items: CartItem[];
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, variantSku: string, size: string, color: string) => void;
   updateQuantity: (
@@ -36,6 +39,10 @@ export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
+      isDrawerOpen: false,
+
+      openDrawer: () => set({ isDrawerOpen: true }),
+      closeDrawer: () => set({ isDrawerOpen: false }),
 
       addItem: (item) =>
         set((state) => {
@@ -99,6 +106,7 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'jeansloop-cart',
+      partialize: (state) => ({ items: state.items }),
     }
   )
 );

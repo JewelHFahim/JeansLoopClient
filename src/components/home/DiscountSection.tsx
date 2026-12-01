@@ -66,7 +66,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between pb-4 mb-6 border-b border-neutral-200/90 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 bg-amber-400 text-black text-[10px] font-black uppercase tracking-widest px-3 py-1 mb-2 rounded-full shadow-xs">
+            <div className="inline-flex items-center gap-1.5 bg-amber-400 text-black text-[10px] font-black uppercase tracking-widest px-3 py-1 mb-2 rounded-full shadow-sm">
               <Flame className="w-3.5 h-3.5 fill-black" />
               <span>Limited Time Offers</span>
             </div>
@@ -83,7 +83,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
                   onClick={scrollPrev}
                   disabled={!canScrollPrev}
                   aria-label="Previous discounted products"
-                  className="w-9 h-9 rounded-full border border-neutral-300/80 bg-white shadow-xs flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-100 hover:border-neutral-400 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full border border-neutral-300/80 bg-white shadow-sm flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-100 hover:border-neutral-400 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -91,7 +91,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
                   onClick={scrollNext}
                   disabled={!canScrollNext}
                   aria-label="Next discounted products"
-                  className="w-9 h-9 rounded-full border border-neutral-300/80 bg-white shadow-xs flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-100 hover:border-neutral-400 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full border border-neutral-300/80 bg-white shadow-sm flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-100 hover:border-neutral-400 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -101,7 +101,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
             {/* View All Button */}
             <Link
               href="/shop?discount=true"
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-300 bg-white hover:bg-black hover:text-white hover:border-black text-neutral-900 text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-xs active:scale-95 group"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-neutral-300 bg-white hover:bg-black hover:text-white hover:border-black text-neutral-900 text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm active:scale-95 group"
             >
               <span>View All Deals</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />

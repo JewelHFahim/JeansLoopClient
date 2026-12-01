@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import type { Category } from '@/lib/api-types';
 
@@ -33,6 +34,29 @@ function getCategoryFallback(name: string = ''): string {
 }
 
 const ALL_PRODUCTS_IMAGE = 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=300&auto=format&fit=crop';
+
+function CategoryThumb({ src, fallback, alt }: { src: string; fallback: string; alt: string }) {
+  const [imgSrc, setImgSrc] = useState(src);
+
+  useEffect(() => {
+    setImgSrc(src);
+  }, [src]);
+
+  return (
+    <Image
+      src={imgSrc}
+      alt={alt}
+      fill
+      sizes="(max-width: 640px) 56px, 72px"
+      onError={() => {
+        if (imgSrc !== fallback) {
+          setImgSrc(fallback);
+        }
+      }}
+      className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+    />
+  );
+}
 
 export function CategoryBar({ categories, isLoading = false, className = '' }: CategoryBarProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -128,12 +152,12 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
               href="/shop"
               className="group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 select-none cursor-pointer"
             >
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-xs border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
                 <div className="w-full h-full rounded-xl overflow-hidden relative bg-neutral-100">
-                  <img
+                  <CategoryThumb
                     src={ALL_PRODUCTS_IMAGE}
+                    fallback={ALL_PRODUCTS_IMAGE}
                     alt="All Products"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-115"
                   />
                 </div>
               </div>
@@ -163,19 +187,9 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
                   className="group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 select-none cursor-pointer"
                 >
                   {/* Squircle Glass Thumbnail Badge */}
-                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-xs border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
+                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
                     <div className="w-full h-full rounded-xl overflow-hidden relative bg-gray-100">
-                      <img
-                        src={imageUrl}
-                        alt={c.name}
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (target.src !== fallback) {
-                            target.src = fallback;
-                          }
-                        }}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-115"
-                      />
+                      <CategoryThumb src={imageUrl} fallback={fallback} alt={c.name} />
                       {/* Gradient overlay for contrast */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>

@@ -1,24 +1,49 @@
 'use client';
 
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Facebook, Instagram, Youtube, MessageCircle, MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useSettings } from '@/hooks/useSettings';
+import { categoriesApi } from '@/lib/api';
+import type { Category } from '@/lib/api-types';
 
 interface FooterProps {
   initialTitle?: string;
   initialTagline?: string;
   initialLogo?: string;
+  initialCategories?: Category[];
 }
 
 export function Footer({
   initialTitle,
   initialTagline,
   initialLogo,
+  initialCategories = [],
 }: FooterProps = {}) {
   const { siteName: clientTitle, tagline: clientTagline, address, phone, email, businessHours, logo: clientLogo, socialLinks } = useSettings();
+  const { data: categories = initialCategories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const res = await categoriesApi.getAll();
+      return res.data.data;
+    },
+    initialData: initialCategories.length > 0 ? initialCategories : undefined,
+    staleTime: 5 * 60 * 1000,
+  });
   const brandTitle = clientTitle || initialTitle || 'Fire Cutter';
   const tagline = clientTagline || initialTagline || 'Export Mens clothing';
   const logo = clientLogo || initialLogo || '';
+  const catalogLinks =
+    categories.length > 0
+      ? categories.slice(0, 4).map((c) => ({
+          href: `/shop?category=${encodeURIComponent(c.slug)}`,
+          label: c.name,
+        }))
+      : [
+          { href: '/shop?category=jeans', label: 'Denim Jeans' },
+          { href: '/shop?category=twill', label: 'Twill Pants' },
+          { href: '/shop?category=formal', label: 'Formal' },
+        ];
 
   return (
     <footer className="bg-black text-neutral-300 border-t-4 border-black">
@@ -71,21 +96,13 @@ export function Footer({
                   All Collections
                 </Link>
               </li>
-              <li>
-                <Link href="/shop?category=jeans" className="hover:text-white transition-colors">
-                  Denim Jeans
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop?category=twill" className="hover:text-white transition-colors">
-                  Twill Pants
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop?category=formal" className="hover:text-white transition-colors">
-                  Formal
-                </Link>
-              </li>
+              {catalogLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -94,7 +111,7 @@ export function Footer({
             <h4 className="mb-6 text-[10px] font-black uppercase tracking-[0.25em] text-white">Customer Care</h4>
             <ul className="space-y-3 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               <li>
-                <Link href="/account" className="hover:text-white transition-colors">
+                <Link href="/track-order" className="hover:text-white transition-colors">
                   Track Orders
                 </Link>
               </li>

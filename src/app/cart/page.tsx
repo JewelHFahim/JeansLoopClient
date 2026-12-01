@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
@@ -8,7 +9,27 @@ import { useCartStore } from '@/store/cart';
 import { formatPrice } from '@/lib/utils';
 
 export default function CartPage() {
+  const [mounted, setMounted] = useState(false);
   const { items, removeItem, updateQuantity, getTotalPrice } = useCartStore();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="container mx-auto px-4 py-12">
+        <div className="h-10 w-56 skeleton mb-8" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="h-36 skeleton" />
+            <div className="h-36 skeleton" />
+          </div>
+          <div className="h-64 skeleton" />
+        </div>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

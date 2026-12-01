@@ -32,18 +32,15 @@ export function WhatsAppButton() {
     >
       {/* Creative Interactive Chat Prompt Bubble (Desktop) */}
       {!isBubbleDismissed && (
-        <div className="hidden md:flex items-center gap-2 bg-white text-black border-2 border-black px-3.5 py-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] animate-in fade-in slide-in-from-right-4 duration-300 relative select-none group">
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
+        <div className="hidden md:flex items-center gap-2 bg-white text-black border-2 border-black px-3.5 py-2 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] animate-in fade-in slide-in-from-right-4 duration-300 relative select-none group">
+          <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] font-black uppercase tracking-wider text-black hover:text-emerald-700 transition-colors"
           >
-            Need Help? Chat with us 👋
+            Need Help? Chat with us
           </a>
           <button
             type="button"
@@ -69,14 +66,10 @@ export function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:scale-105 active:scale-95 active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all duration-300 cursor-pointer select-none"
+        className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:scale-105 active:scale-95 active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all duration-300 cursor-pointer select-none"
       >
-        {/* Soft Radiant Halo Pulse */}
-        <span className="absolute -inset-1 rounded-full bg-[#25D366] opacity-30 animate-ping pointer-events-none group-hover:opacity-50" />
-
         {/* Live Support Online Notification Badge */}
         <span className="absolute top-0 right-0 flex h-4 w-4">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
           <span className="relative inline-flex rounded-full h-4 w-4 bg-black border-2 border-white items-center justify-center">
             <span className="w-1.5 h-1.5 rounded-full bg-[#25D366]" />
           </span>

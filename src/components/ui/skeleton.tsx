@@ -12,7 +12,7 @@ export function Skeleton({ className }: SkeletonProps) {
 /** Product card skeleton — matches ProductCard layout */
 export function ProductCardSkeleton() {
   return (
-    <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+    <div className="border-2 border-black bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
       {/* Image */}
       <div className="aspect-[3/4] skeleton relative overflow-hidden sweep-loader border-b border-black/15" />
 

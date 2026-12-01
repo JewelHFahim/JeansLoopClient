@@ -92,7 +92,7 @@ export function CategorySection({
               src={bannerImage}
               alt={category.name}
               fill
-              priority={index === 0}
+              loading="lazy"
               sizes="(max-width: 1024px) 100vw, 33vw"
               className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
             />

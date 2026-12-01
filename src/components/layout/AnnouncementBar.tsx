@@ -89,7 +89,7 @@ export function AnnouncementBar({
 
   const renderItem = (text: string, keyPrefix: string, index: number) => (
     <div key={`${keyPrefix}-${index}`} className="inline-flex items-center gap-2.5 px-4 sm:px-6">
-      <Megaphone className="h-3.5 w-3.5 flex-shrink-0 text-amber-300 animate-pulse" />
+      <Megaphone className="h-3.5 w-3.5 flex-shrink-0 text-amber-300" />
       <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-amber-300 whitespace-nowrap drop-shadow-sm">
         {text}
       </span>

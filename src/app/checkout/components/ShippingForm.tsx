@@ -26,18 +26,9 @@ interface ShippingFormProps {
     note: string;
   };
   onChange: (field: string, value: string) => void;
-  isAuthenticated: boolean;
-  password?: string;
-  onPasswordChange?: (value: string) => void;
 }
 
-export function ShippingForm({
-  formData,
-  onChange,
-  isAuthenticated,
-  password,
-  onPasswordChange,
-}: ShippingFormProps) {
+export function ShippingForm({ formData, onChange }: ShippingFormProps) {
   return (
     <div className="border-2 border-black p-6 bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] space-y-6">
       <h2 className="text-lg font-black uppercase italic tracking-tight border-b border-black/15 pb-3">
@@ -45,9 +36,11 @@ export function ShippingForm({
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Full Name */}
-        <div className="space-y-1.5">
-          <Label htmlFor="fullName">Full Name *</Label>
+        {/* Full Name (Full Width) */}
+        <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="fullName">
+            Full Name <span className="text-red-600">*</span>
+          </Label>
           <Input
             id="fullName"
             placeholder="Recipient's Name"
@@ -57,9 +50,23 @@ export function ShippingForm({
           />
         </div>
 
-        {/* Phone */}
+        {/* Email Address */}
         <div className="space-y-1.5">
-          <Label htmlFor="phone">Phone Number (11 digits) *</Label>
+          <Label htmlFor="email">Email Address (Optional)</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@domain.com (for receipt & account)"
+            value={formData.email}
+            onChange={(e) => onChange('email', e.target.value)}
+          />
+        </div>
+
+        {/* Phone Number */}
+        <div className="space-y-1.5">
+          <Label htmlFor="phone">
+            Phone Number (11 digits) <span className="text-red-600">*</span>
+          </Label>
           <Input
             id="phone"
             type="tel"
@@ -70,34 +77,11 @@ export function ShippingForm({
           />
         </div>
 
-        {/* Email */}
-        <div className="space-y-1.5">
-          <Label htmlFor="email">Email Address *</Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="you@domain.com"
-            value={formData.email}
-            onChange={(e) => onChange('email', e.target.value)}
-            required
-          />
-        </div>
-
-        {/* Alternative Phone */}
-        <div className="space-y-1.5">
-          <Label htmlFor="altPhone">Alternate Phone (Optional)</Label>
-          <Input
-            id="altPhone"
-            type="tel"
-            placeholder="Optional backup phone"
-            value={formData.altPhone}
-            onChange={(e) => onChange('altPhone', e.target.value)}
-          />
-        </div>
-
         {/* City/District dropdown */}
         <div className="space-y-1.5">
-          <Label htmlFor="city">City / District *</Label>
+          <Label htmlFor="city">
+            City / District <span className="text-red-600">*</span>
+          </Label>
           <select
             id="city"
             value={formData.city}
@@ -114,25 +98,24 @@ export function ShippingForm({
           </select>
         </div>
 
-        {/* Password field if not authenticated */}
-        {!isAuthenticated && onPasswordChange && (
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Create Password (For tracking) *</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="At least 8 characters"
-              value={password || ''}
-              onChange={(e) => onPasswordChange(e.target.value)}
-              required
-            />
-          </div>
-        )}
+        {/* Alternative Phone */}
+        <div className="space-y-1.5">
+          <Label htmlFor="altPhone">Alternate Phone (Optional)</Label>
+          <Input
+            id="altPhone"
+            type="tel"
+            placeholder="Optional backup phone"
+            value={formData.altPhone}
+            onChange={(e) => onChange('altPhone', e.target.value)}
+          />
+        </div>
       </div>
 
       {/* Street / Address */}
       <div className="space-y-1.5">
-        <Label htmlFor="street">Detailed Delivery Address *</Label>
+        <Label htmlFor="street">
+          Detailed Delivery Address <span className="text-red-600">*</span>
+        </Label>
         <Input
           id="street"
           placeholder="House #, Road #, Area, Landmark"

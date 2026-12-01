@@ -100,7 +100,9 @@ export function PaymentSelector({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="bkashSender">Your bKash Number *</Label>
+              <Label htmlFor="bkashSender">
+                Your bKash Number <span className="text-red-600">*</span>
+              </Label>
               <Input
                 id="bkashSender"
                 placeholder="01XXXXXXXXX"
@@ -110,7 +112,9 @@ export function PaymentSelector({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bkashTxn">Transaction ID (TrxID) *</Label>
+              <Label htmlFor="bkashTxn">
+                Transaction ID (TrxID) <span className="text-red-600">*</span>
+              </Label>
               <Input
                 id="bkashTxn"
                 placeholder="e.g. 9B47XKZ..."

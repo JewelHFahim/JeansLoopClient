@@ -2,67 +2,71 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { ShoppingCart, User, Menu, LogOut, X } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { ShoppingCart, User, Menu, LogOut, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/store/cart';
 import { useAuthStore } from '@/store/auth';
 import { useSettings } from '@/hooks/useSettings';
+import { categoriesApi } from '@/lib/api';
+import type { Category } from '@/lib/api-types';
 
-function DesktopNavLinks() {
+const DEFAULT_NAV_LINKS = [
+  { slug: 'jeans', label: 'Jeans' },
+  { slug: 'twill', label: 'Twill' },
+  { slug: 'formal', label: 'Formal' },
+];
+
+function buildNavLinks(categories: Category[]) {
+  const source =
+    categories.length > 0
+      ? categories.slice(0, 4).map((c) => ({ slug: c.slug, label: c.name }))
+      : DEFAULT_NAV_LINKS;
+
+  return [
+    ...source.map((c) => ({
+      href: `/shop?category=${encodeURIComponent(c.slug)}`,
+      slug: c.slug.toLowerCase(),
+      label: c.label,
+    })),
+    { href: '/shop', slug: '', label: 'Shop All' },
+  ];
+}
+
+function DesktopNavLinks({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const category = searchParams.get('category');
-
-  const links = [
-    {
-      href: '/shop?category=jeans',
-      label: 'Jeans',
-      isActive: pathname === '/shop' && category?.toLowerCase() === 'jeans',
-    },
-    {
-      href: '/shop?category=twill',
-      label: 'Twill',
-      isActive: pathname === '/shop' && category?.toLowerCase() === 'twill',
-    },
-    {
-      href: '/shop?category=formal',
-      label: 'Formal',
-      isActive: pathname === '/shop' && (category?.toLowerCase() === 'formal' || category?.toLowerCase() === 'trouser'),
-    },
-    {
-      href: '/shop',
-      label: 'Shop All',
-      isActive: pathname === '/shop' && !category,
-    },
-  ];
+  const category = (searchParams.get('category') || '').toLowerCase();
+  const links = buildNavLinks(categories);
 
   return (
     <div className="hidden items-center gap-8 md:flex">
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className={`uppercase tracking-widest text-[11px] transition-colors pb-0.5 border-b-2 ${
-            link.isActive
-              ? 'font-black border-black text-black'
-              : 'font-bold border-transparent text-black hover:text-neutral-500'
-          }`}
-        >
-          {link.label}
-        </Link>
-      ))}
+      {links.map((link) => {
+        const isActive = link.slug
+          ? pathname === '/shop' && category === link.slug
+          : pathname === '/shop' && !category;
+
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={`uppercase tracking-widest text-[11px] transition-colors pb-0.5 border-b-2 ${
+              isActive
+                ? 'font-black border-black text-black'
+                : 'font-bold border-transparent text-black hover:text-neutral-500'
+            }`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }
 
-function DesktopNavLinksFallback() {
-  const links = [
-    { href: '/shop?category=jeans', label: 'Jeans' },
-    { href: '/shop?category=twill', label: 'Twill' },
-    { href: '/shop?category=formal', label: 'Formal' },
-    { href: '/shop', label: 'Shop All' },
-  ];
+function DesktopNavLinksFallback({ categories }: { categories: Category[] }) {
+  const links = buildNavLinks(categories);
 
   return (
     <div className="hidden items-center gap-8 md:flex">
@@ -83,27 +87,56 @@ interface NavbarProps {
   initialBrandTitle?: string;
   initialTagline?: string;
   initialLogo?: string;
+  initialCategories?: Category[];
 }
 
 export function Navbar({
   initialBrandTitle,
   initialTagline,
   initialLogo,
+  initialCategories = [],
 }: NavbarProps = {}) {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const totalItems = useCartStore((state) => state.getTotalItems());
+  const openDrawer = useCartStore((state) => state.openDrawer);
   const { isAuthenticated, logout } = useAuthStore();
   const { siteName: clientTitle, tagline: clientTagline, logo: clientLogo } = useSettings();
+
+  const { data: categories = initialCategories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const res = await categoriesApi.getAll();
+      return res.data.data;
+    },
+    initialData: initialCategories.length > 0 ? initialCategories : undefined,
+    staleTime: 5 * 60 * 1000,
+  });
 
   const brandTitle = clientTitle || initialBrandTitle || 'Fire Cutter';
   const brandTagline = clientTagline || initialTagline || 'Export Mens clothing';
   const logo = clientLogo || initialLogo || '';
+  const navLinks = buildNavLinks(categories);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    setIsSearchOpen(false);
+    setIsMenuOpen(false);
+    if (trimmed) {
+      router.push(`/shop?keyword=${encodeURIComponent(trimmed)}`);
+    } else {
+      router.push('/shop');
+    }
+  };
 
   return (
     <nav className="site-navbar sticky top-0 z-50 border-b border-black/15 bg-white shadow-sm">
@@ -127,12 +160,24 @@ export function Navbar({
         </Link>
 
         {/* Desktop Navigation Links */}
-        <Suspense fallback={<DesktopNavLinksFallback />}>
-          <DesktopNavLinks />
+        <Suspense fallback={<DesktopNavLinksFallback categories={categories} />}>
+          <DesktopNavLinks categories={categories} />
         </Suspense>
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Search Products"
+            aria-label="Search Products"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            className="rounded-none"
+          >
+            {isSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+          </Button>
+
           {mounted && (
             <>
               {isAuthenticated ? (
@@ -161,21 +206,28 @@ export function Navbar({
               )}
 
               {/* Cart Button */}
-              <Link href="/cart" className="relative">
-                <Button variant="default" size="icon" className="rounded-none relative">
-                  <ShoppingCart className="h-5 w-5" />
-                  {totalItems > 0 && (
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-none bg-amber-400 text-[10px] font-black text-black border-2 border-black shadow-sm">
-                      {totalItems}
-                    </span>
-                  )}
-                </Button>
-              </Link>
+              <Button
+                type="button"
+                variant="default"
+                size="icon"
+                onClick={openDrawer}
+                aria-label="Open Shopping Bag"
+                className="rounded-none relative"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {totalItems > 0 && (
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-none bg-amber-400 text-[10px] font-black text-black border-2 border-black shadow-sm">
+                    {totalItems}
+                  </span>
+                )}
+              </Button>
             </>
           )}
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
+            aria-label="Toggle Menu"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="md:hidden p-2 text-black hover:bg-neutral-100 border-2 border-black ml-1"
           >
@@ -184,38 +236,54 @@ export function Navbar({
         </div>
       </div>
 
+      {/* Expandable Search Bar */}
+      {isSearchOpen && (
+        <div className="border-t border-black/15 bg-white">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="container mx-auto flex items-center gap-2 px-4 py-3"
+          >
+            <Search className="h-4 w-4 text-neutral-400 shrink-0" />
+            <input
+              type="search"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search jeans, twill, color, SKU..."
+              className="flex-1 bg-transparent text-xs font-medium text-black placeholder:text-neutral-400 focus:outline-none"
+            />
+            <Button type="submit" size="sm" className="h-8 px-4 text-[10px] shadow-none">
+              Search
+            </Button>
+          </form>
+        </div>
+      )}
+
       {/* Mobile Drawer */}
       {isMenuOpen && (
         <div className="md:hidden border-t border-black/15 bg-white p-6 space-y-4">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 border border-black/30 px-3 h-10">
+            <Search className="h-4 w-4 text-neutral-400 shrink-0" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products..."
+              className="flex-1 bg-transparent text-xs text-black placeholder:text-neutral-400 focus:outline-none"
+            />
+          </form>
+
           <div className="flex flex-col space-y-3">
-            <Link
-              href="/shop?category=jeans"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
-            >
-              Jeans
-            </Link>
-            <Link
-              href="/shop?category=twill"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
-            >
-              Twill
-            </Link>
-            <Link
-              href="/shop?category=formal"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
-            >
-              Formal
-            </Link>
-            <Link
-              href="/shop"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
-            >
-              Shop All
-            </Link>
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setIsMenuOpen(false)}
+                className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
+              >
+                {link.label}
+              </Link>
+            ))}
             {isAuthenticated ? (
               <Link
                 href="/account"

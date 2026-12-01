@@ -54,10 +54,8 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
     >
       <Card
         className={cn(
-          'h-full flex flex-col justify-between overflow-hidden transition-all border-2 border-black bg-white hover:shadow-none',
-          compact
-            ? 'duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5'
-            : 'duration-300 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1'
+          'h-full flex flex-col justify-between overflow-hidden transition-all border-2 border-black bg-white hover:shadow-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5',
+          compact ? 'duration-200' : 'duration-300'
         )}
       >
         <div

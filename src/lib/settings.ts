@@ -1,4 +1,5 @@
-import type { SiteSettings } from './api-types';
+import { cache } from 'react';
+import type { Category, SiteSettings } from './api-types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -23,10 +24,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
 };
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
     const res = await fetch(`${API_URL}/settings`, {
-      cache: 'no-store',
+      next: { revalidate: 300 },
     });
     if (!res.ok) return DEFAULT_SETTINGS;
     const json = await res.json();
@@ -34,7 +35,20 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       ...DEFAULT_SETTINGS,
       ...(json.data || {}),
     };
-  } catch (error) {
+  } catch {
     return DEFAULT_SETTINGS;
   }
-}
+});
+
+export const getSiteCategories = cache(async (): Promise<Category[]> => {
+  try {
+    const res = await fetch(`${API_URL}/categories`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return Array.isArray(json.data) ? (json.data as Category[]) : [];
+  } catch {
+    return [];
+  }
+});

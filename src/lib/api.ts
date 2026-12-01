@@ -1,8 +1,8 @@
-import axios from 'axios';
 import type {
   Product,
   Category,
   Order,
+  TrackedOrder,
   UserProfile,
   Slider,
   SiteSettings,
@@ -14,28 +14,42 @@ import type {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
-export const apiClient = axios.create({
-  baseURL: API_URL,
-  withCredentials: true,
-});
+interface RequestOptions {
+  params?: Record<string, unknown>;
+}
 
-// Attach access token
-apiClient.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    try {
-      const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch {}
+interface HttpError extends Error {
+  response?: {
+    status: number;
+    data: any;
+  };
+}
+
+function buildUrl(path: string, params?: Record<string, unknown>): string {
+  const base = path.startsWith('http') ? path : `${API_URL}${path}`;
+  if (!params) return base;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      search.set(key, String(value));
+    }
   }
-  return config;
-});
+  const qs = search.toString();
+  return qs ? `${base}?${qs}` : base;
+}
 
-// Automatic token refresh on 401
+function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem('token');
+  } catch {
+    return null;
+  }
+}
+
 let isRefreshing = false;
 let failedQueue: Array<{
-  resolve: (value?: unknown) => void;
+  resolve: (token: string | null) => void;
   reject: (reason?: unknown) => void;
 }> = [];
 
@@ -50,62 +64,110 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+async function request<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+  options?: RequestOptions,
+  retried = false
+): Promise<{ data: T }> {
+  const url = buildUrl(path, options?.params);
+  const headers: Record<string, string> = {};
+  const token = getStoredToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (typeof window === 'undefined') {
-        return Promise.reject(error);
-      }
+  const res = await fetch(url, {
+    method,
+    headers,
+    credentials: 'include',
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
 
-      // If the 401 came from login/refresh itself, do not loop
-      if (originalRequest.url?.includes('/auth/login') || originalRequest.url?.includes('/auth/refresh')) {
-        try { localStorage.removeItem('token'); } catch {}
-        return Promise.reject(error);
-      }
+  let parsed: any = null;
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    parsed = await res.json().catch(() => null);
+  } else {
+    const text = await res.text().catch(() => '');
+    parsed = text ? { message: text } : null;
+  }
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return apiClient(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
+  if (res.status === 401 && !retried && typeof window !== 'undefined') {
+    if (path.includes('/auth/login') || path.includes('/auth/refresh')) {
       try {
-        const { data } = await axios.post<ApiResponse<{ token: string }>>(
-          `${API_URL}/auth/refresh`,
-          {},
-          { withCredentials: true }
-        );
+        localStorage.removeItem('token');
+      } catch {}
+      const err: HttpError = new Error(parsed?.message || 'Unauthorized');
+      err.response = { status: res.status, data: parsed };
+      throw err;
+    }
 
-        const newToken = data.data.token;
-        try { localStorage.setItem('token', newToken); } catch {}
-        apiClient.defaults.headers.common.Authorization = `Bearer ${newToken}`;
-        processQueue(null, newToken);
-
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return apiClient(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        try { localStorage.removeItem('token'); } catch {}
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
+    if (isRefreshing) {
+      const newToken = await new Promise<string | null>((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      });
+      if (newToken) {
+        return request<T>(method, path, body, options, true);
       }
     }
 
-    return Promise.reject(error);
+    isRefreshing = true;
+    try {
+      const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+
+      if (!refreshRes.ok) {
+        const refreshData = await refreshRes.json().catch(() => null);
+        const refreshErr: HttpError = new Error(refreshData?.message || 'Session expired');
+        refreshErr.response = { status: refreshRes.status, data: refreshData };
+        throw refreshErr;
+      }
+
+      const refreshJson: ApiResponse<{ token: string }> = await refreshRes.json();
+      const newToken = refreshJson.data.token;
+      try {
+        localStorage.setItem('token', newToken);
+      } catch {}
+      processQueue(null, newToken);
+      return request<T>(method, path, body, options, true);
+    } catch (refreshError) {
+      processQueue(refreshError, null);
+      try {
+        localStorage.removeItem('token');
+      } catch {}
+      throw refreshError;
+    } finally {
+      isRefreshing = false;
+    }
   }
-);
+
+  if (!res.ok) {
+    const err: HttpError = new Error(parsed?.message || `Request failed (${res.status})`);
+    err.response = { status: res.status, data: parsed };
+    throw err;
+  }
+
+  return { data: parsed as T };
+}
+
+export const apiClient = {
+  get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>('POST', path, body, options),
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>('PUT', path, body, options),
+  delete: <T>(path: string, options?: RequestOptions) =>
+    request<T>('DELETE', path, undefined, options),
+};
 
 // ─── Typed API Client Endpoints ─────────────────────────
 
@@ -137,6 +199,10 @@ export const categoriesApi = {
 export const ordersApi = {
   create: (data: Record<string, unknown>) =>
     apiClient.post<ApiResponse<{ order: Order }>>('/orders', data),
+  track: (orderId: string, phone: string) =>
+    apiClient.get<ApiResponse<TrackedOrder>>('/orders/track', {
+      params: { orderId, phone },
+    }),
   getMyOrders: () => apiClient.get<ApiResponse<Order[]>>('/orders/myorders'),
   getById: (id: string) => apiClient.get<ApiResponse<Order>>(`/orders/${id}`),
 };
