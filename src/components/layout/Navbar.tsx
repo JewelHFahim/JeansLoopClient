@@ -139,17 +139,17 @@ export function Navbar({
   };
 
   return (
-    <nav className="site-navbar sticky top-0 z-50 border-b border-black/15 bg-white shadow-sm">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+    <nav className="site-navbar sticky top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur-sm">
+      <div className="container mx-auto flex h-14 md:h-16 items-center justify-between px-4">
         {/* Brand */}
         <Link href="/" className="flex flex-col items-start justify-center group gap-0.5">
           {logo ? (
-            <div className="h-8 w-auto">
+            <div className="h-7 md:h-8 w-auto">
               <img src={logo} alt={brandTitle} className="h-full w-auto object-contain" />
             </div>
           ) : (
             <>
-              <div className="text-2xl font-black tracking-tighter uppercase leading-none text-black">
+              <div className="text-xl md:text-2xl font-black tracking-tighter uppercase leading-none text-black">
                 {brandTitle}
               </div>
               <span className="hidden sm:block text-[8px] font-medium italic tracking-[0.3em] text-neutral-400 uppercase leading-none mt-1">
@@ -165,7 +165,7 @@ export function Navbar({
         </Suspense>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 md:gap-2">
           <Button
             type="button"
             variant="ghost"
@@ -182,7 +182,7 @@ export function Navbar({
             <>
               {isAuthenticated ? (
                 <>
-                  <Link href="/account">
+                  <Link href="/account" className="hidden md:inline-flex">
                     <Button variant="ghost" size="icon" title="My Account" className="rounded-none">
                       <User className="h-5 w-5" />
                     </Button>
@@ -192,27 +192,27 @@ export function Navbar({
                     size="icon"
                     title="Sign Out"
                     onClick={logout}
-                    className="hidden sm:flex text-neutral-500 hover:text-red-600 rounded-none"
+                    className="hidden md:flex text-neutral-500 hover:text-red-600 rounded-none"
                   >
                     <LogOut className="h-5 w-5" />
                   </Button>
                 </>
               ) : (
-                <Link href="/login" className="hidden sm:block">
+                <Link href="/login" className="hidden md:block">
                   <Button variant="outline" size="sm" className="text-[10px]">
                     Sign In
                   </Button>
                 </Link>
               )}
 
-              {/* Cart Button */}
+              {/* Cart Button (Desktop; mobile uses bottom navbar) */}
               <Button
                 type="button"
                 variant="default"
                 size="icon"
                 onClick={openDrawer}
                 aria-label="Open Shopping Bag"
-                className="rounded-none relative"
+                className="hidden md:inline-flex rounded-none relative"
               >
                 <ShoppingCart className="h-5 w-5" />
                 {totalItems > 0 && (
@@ -229,7 +229,7 @@ export function Navbar({
             type="button"
             aria-label="Toggle Menu"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 text-black hover:bg-neutral-100 border-2 border-black ml-1"
+            className="md:hidden p-2 text-neutral-800 hover:text-black transition-colors"
           >
             {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -273,13 +273,13 @@ export function Navbar({
             />
           </form>
 
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsMenuOpen(false)}
-                className="text-sm font-black uppercase tracking-wider text-black py-2 border-b border-neutral-100"
+                className="text-xs font-semibold uppercase tracking-wider text-neutral-800 hover:text-black py-2 border-b border-neutral-100"
               >
                 {link.label}
               </Link>
@@ -288,7 +288,7 @@ export function Navbar({
               <Link
                 href="/account"
                 onClick={() => setIsMenuOpen(false)}
-                className="text-sm font-black uppercase tracking-wider text-black py-2"
+                className="text-xs font-semibold uppercase tracking-wider text-neutral-800 hover:text-black py-2"
               >
                 My Account
               </Link>
@@ -296,7 +296,7 @@ export function Navbar({
               <Link
                 href="/login"
                 onClick={() => setIsMenuOpen(false)}
-                className="text-sm font-black uppercase tracking-wider text-black py-2"
+                className="text-xs font-semibold uppercase tracking-wider text-neutral-800 hover:text-black py-2"
               >
                 Sign In / Register
               </Link>

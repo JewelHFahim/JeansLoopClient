@@ -120,7 +120,13 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
       product.discountedPrice > 0 &&
       product.discountedPrice < product.price
   );
-  const displayPrice = hasDiscount ? product.discountedPrice! : selectedVariant?.price || product.price;
+  const basePrice = selectedVariant?.price || product.price;
+  const displayPrice = hasDiscount ? product.discountedPrice! : basePrice;
+  const originalPrice = hasDiscount
+    ? product.price
+    : product.comparePrice && product.comparePrice > basePrice
+    ? product.comparePrice
+    : null;
 
   // Track Meta Pixel ViewContent event
   useEffect(() => {
@@ -335,9 +341,9 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
                 <span className="text-xl md:text-2xl font-black text-black">
                   {formatPrice(displayPrice)}
                 </span>
-                {hasDiscount && (
+                {originalPrice && (
                   <span className="text-base text-neutral-400 line-through font-bold">
-                    {formatPrice(product.price)}
+                    {formatPrice(originalPrice)}
                   </span>
                 )}
               </div>

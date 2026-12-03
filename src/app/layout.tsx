@@ -7,6 +7,7 @@ import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { FacebookPixel } from '@/components/analytics/FacebookPixel';
 import { PageProgress } from '@/components/layout/PageProgress';
 import { getSiteCategories, getSiteSettings } from '@/lib/settings';
@@ -127,13 +128,16 @@ export default async function RootLayout({
             initialCategories={categories}
           />
           <main className="flex-1">{children}</main>
-          <Footer
-            initialTitle={settings.title}
-            initialTagline={settings.tagline}
-            initialLogo={settings.logo}
-            initialCategories={categories}
-          />
+          <div className="pb-16 md:pb-0">
+            <Footer
+              initialTitle={settings.title}
+              initialTagline={settings.tagline}
+              initialLogo={settings.logo}
+              initialCategories={categories}
+            />
+          </div>
           <WhatsAppButton />
+          <MobileBottomNav initialCategories={categories} />
         </Providers>
       </body>
     </html>

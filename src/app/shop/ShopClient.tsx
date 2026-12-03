@@ -16,7 +16,6 @@ import {
   Columns2,
   Columns3,
   Columns4,
-  Square,
   X,
   Check,
   RotateCcw,
@@ -374,7 +373,7 @@ export function ShopClient({
   const getGridClass = () => {
     switch (gridCols) {
       case 2:
-        return 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6';
+        return 'grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-6';
       case 3:
         return 'grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5';
       case 4:
@@ -400,7 +399,7 @@ export function ShopClient({
     <div className="container mx-auto px-4 pt-4 md:pt-6 pb-12">
       {/* Top Header */}
       <div className="border-b border-black/15 pb-3 md:pb-4 mb-4 md:mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
+        <div className="hidden md:flex items-baseline gap-3">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-black uppercase italic tracking-tight text-black leading-none">
             {category ? category.toUpperCase() : 'All Collections'}
           </h1>
@@ -878,8 +877,8 @@ export function ShopClient({
 
         {/* Maximized Products Section */}
         <div className="flex-1 min-w-0 w-full">
-          {/* Catalog View Controls Toolbar */}
-          <div className="bg-white border-2 border-black p-2.5 sm:p-3 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+          {/* Catalog View Controls Toolbar (Desktop only) */}
+          <div className="hidden md:flex bg-white border-2 border-black p-3 mb-5 items-center justify-between gap-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
             {/* Left: Product Counter */}
             <div className="flex items-center justify-between sm:justify-start gap-2">
               <p className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-black">
@@ -902,45 +901,8 @@ export function ShopClient({
               </p>
             </div>
 
-            {/* Right: Grid density & items per page switchers */}
-            <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-4 flex-wrap">
-              {/* Mobile View Toggle (1 Col vs 2 Cols) */}
-              <div className="flex md:hidden items-center gap-1">
-                <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500">
-                  VIEW:
-                </span>
-                <div className="inline-flex border-2 border-black bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                  <button
-                    type="button"
-                    onClick={() => handleGridChange(2)}
-                    title="1 Column (Large Showcase View)"
-                    aria-label="Single column view"
-                    className={`h-7 px-2 flex items-center gap-1 text-[10px] font-black transition-colors ${
-                      gridCols === 2
-                        ? 'bg-black text-white'
-                        : 'text-black hover:bg-neutral-100'
-                    }`}
-                  >
-                    <Square className="w-3 h-3" />
-                    <span>1</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleGridChange(4)}
-                    title="2 Columns (Grid View)"
-                    aria-label="Two column view"
-                    className={`h-7 px-2 flex items-center gap-1 text-[10px] font-black transition-colors border-l-2 border-black ${
-                      gridCols === 3 || gridCols === 4
-                        ? 'bg-black text-white'
-                        : 'text-black hover:bg-neutral-100'
-                    }`}
-                  >
-                    <Columns2 className="w-3 h-3" />
-                    <span>2</span>
-                  </button>
-                </div>
-              </div>
-
+            {/* Right: Grid density (desktop) & items per page switcher */}
+            <div className="flex items-center justify-end gap-2.5 sm:gap-4 flex-wrap">
               {/* Desktop Grid Switcher (2, 3, 4 Columns) */}
               <div className="hidden md:flex items-center gap-1">
                 <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500">

@@ -2,33 +2,19 @@
 
 import { useState } from 'react';
 import { useSettings } from '@/hooks/useSettings';
+import { buildWhatsAppUrl } from '@/lib/utils';
 import { X } from 'lucide-react';
 
 export function WhatsAppButton() {
   const { whatsappClean, phone, siteName } = useSettings();
   const [isBubbleDismissed, setIsBubbleDismissed] = useState(false);
 
-  // Determine active contact number
-  let targetNumber = whatsappClean || '';
-  if (!targetNumber && phone) {
-    targetNumber = String(phone).replace(/\D/g, '');
-  }
-  if (!targetNumber) {
-    targetNumber = '8801911209322';
-  }
-  if (typeof targetNumber === 'string' && targetNumber.startsWith('01') && targetNumber.length === 11) {
-    targetNumber = '88' + targetNumber;
-  }
-
-  const message = encodeURIComponent(
-    `Hello ${siteName || 'Fire Cutter'}, I would like to inquire about your products.`
-  );
-  const whatsappUrl = `https://wa.me/${targetNumber}?text=${message}`;
+  const whatsappUrl = buildWhatsAppUrl(whatsappClean, phone, siteName);
 
   return (
     <aside
       aria-label="WhatsApp Customer Support"
-      className="fixed bottom-6 right-6 z-40 sm:bottom-8 sm:right-8 print:hidden flex items-center gap-3"
+      className="fixed bottom-6 right-6 z-40 sm:bottom-8 sm:right-8 print:hidden hidden md:flex items-center gap-3"
     >
       {/* Creative Interactive Chat Prompt Bubble (Desktop) */}
       {!isBubbleDismissed && (
