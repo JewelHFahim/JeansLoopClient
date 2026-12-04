@@ -467,7 +467,7 @@ export function ShopClient({
         <aside
           className={`${
             isSidebarOpen ? 'block' : 'hidden'
-          } md:block w-full md:w-60 lg:w-64 shrink-0 space-y-5 border-b md:border-b-0 md:border-r border-black/15 pb-6 md:pb-6 md:pr-5 md:sticky md:top-20 bg-white z-20 max-h-[calc(100vh-6rem)] md:overflow-y-auto`}
+          } md:block w-full md:w-60 lg:w-64 shrink-0 space-y-5 border-b md:border-b-0 md:border-r border-black/15 pb-6 md:pb-6 md:pr-5 md:sticky md:top-20 bg-white z-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto`}
         >
           {/* Header of Filters for Mobile / Desktop */}
           <div className="flex items-center justify-between pb-2 border-b border-black/15">

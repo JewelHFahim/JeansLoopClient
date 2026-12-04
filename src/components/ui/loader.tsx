@@ -18,6 +18,24 @@ function DotLoader({ className }: { className?: string }) {
   );
 }
 
+/** Layered round orbital spinner */
+function OrbitalSpinner({ size = 'md' }: { size?: 'md' | 'lg' }) {
+  const isLg = size === 'lg';
+  return (
+    <div className={cn('relative flex items-center justify-center', isLg ? 'w-12 h-12' : 'w-11 h-11')}>
+      <div className="absolute inset-0 rounded-full border-[3px] border-black/10" />
+      <div className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-black border-r-black animate-[spin_0.85s_cubic-bezier(0.6,0.2,0.4,0.8)_infinite]" />
+      <div
+        className={cn(
+          'absolute rounded-full border-[2px] border-transparent border-b-black/60 border-l-black/60 animate-[spin_1.2s_linear_infinite_reverse]',
+          isLg ? 'inset-[7px]' : 'inset-[6px]'
+        )}
+      />
+      <div className={cn('rounded-full bg-black animate-pulse', isLg ? 'w-2 h-2' : 'w-1.5 h-1.5')} />
+    </div>
+  );
+}
+
 /**
  * Unified Loader component.
  *
@@ -30,13 +48,14 @@ export function Loader({ className, text, variant = 'inline' }: LoaderProps) {
   /* ── Full-screen overlay ───────────────────────────────── */
   if (variant === 'overlay') {
     return (
-      <div className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px]">
-        <div className="flex flex-col items-center gap-5">
-          {/* Animated square */}
-          <div className="relative w-12 h-12">
-            <div className="absolute inset-0 border-[3px] border-black animate-[spin_1s_linear_infinite]" />
-            <div className="absolute inset-[4px] bg-black animate-pulse" />
-          </div>
+      <div
+        className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-white/80 backdrop-blur-[3px]"
+        role="status"
+        aria-live="polite"
+        aria-label={text || 'Loading'}
+      >
+        <div className="flex flex-col items-center gap-4">
+          <OrbitalSpinner size="lg" />
           {text && (
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-black">
               {text}
@@ -50,21 +69,16 @@ export function Loader({ className, text, variant = 'inline' }: LoaderProps) {
   /* ── Centered page section loader ─────────────────────── */
   if (variant === 'page') {
     return (
-      <div className={cn('min-h-[55vh] flex flex-col items-center justify-center gap-6 bg-white', className)}>
-        {/* Brand wordmark pulse */}
+      <div
+        className={cn('min-h-[55vh] flex flex-col items-center justify-center gap-5 bg-white', className)}
+        role="status"
+        aria-live="polite"
+        aria-label={text || 'Loading'}
+      >
         <div className="flex flex-col items-center gap-4">
-          {/* Animated horizontal line + square combo */}
-          <div className="relative flex items-center gap-3">
-            <div className="w-8 h-[2px] bg-black origin-right animate-[scaleX_1s_ease-in-out_infinite_alternate]" />
-            <div
-              className="w-4 h-4 border-[2.5px] border-black animate-[spin_0.9s_linear_infinite]"
-              style={{ borderTopColor: 'transparent' }}
-            />
-            <div className="w-8 h-[2px] bg-black origin-left animate-[scaleX_1s_ease-in-out_infinite_alternate_reverse]" />
-          </div>
-
+          <OrbitalSpinner size="md" />
           {text && (
-            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-black/50">
+            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-black/60">
               {text}
             </p>
           )}
@@ -82,8 +96,7 @@ export function Loader({ className, text, variant = 'inline' }: LoaderProps) {
   return (
     <span className={cn('inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-current', className)}>
       <span
-        className="inline-block w-3.5 h-3.5 border-[2px] border-current animate-[spin_0.75s_linear_infinite]"
-        style={{ borderTopColor: 'transparent' }}
+        className="inline-block w-4 h-4 rounded-full border-[2px] border-current/20 border-t-current border-r-current animate-[spin_0.7s_linear_infinite]"
         aria-hidden="true"
       />
       {text && <span>{text}</span>}
