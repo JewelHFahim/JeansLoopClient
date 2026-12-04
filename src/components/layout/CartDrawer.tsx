@@ -51,9 +51,9 @@ export function CartDrawer() {
             type="button"
             onClick={closeDrawer}
             aria-label="Close shopping bag"
-            className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 

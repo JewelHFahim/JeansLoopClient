@@ -182,7 +182,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
   };
 
   return (
-    <div className="container mx-auto px-4 py-4 md:py-8">
+    <div className="container mx-auto px-4 pt-4 pb-20 md:py-8">
       {/* Breadcrumb */}
       <div className="mb-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-neutral-400">
         <Link href="/" className="hover:text-black">
@@ -751,6 +751,26 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
           )}
         </div>
       )}
+
+      {/* Sticky Mobile Add-to-Bag Bar */}
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-white border-t-2 border-black px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+        <div className="min-w-0">
+          <div className="text-sm font-black text-black leading-none">
+            {formatPrice(displayPrice)}
+          </div>
+          {selectedVariant?.size && (
+            <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mt-1 truncate">
+              Size: {selectedVariant.size} · Qty: {quantity}
+            </div>
+          )}
+        </div>
+        <Button
+          onClick={handleAddToCart}
+          className="h-10 px-5 gap-2 text-[11px] font-black uppercase tracking-wider shadow-none shrink-0"
+        >
+          <ShoppingBag className="h-3.5 w-3.5" /> Add To Bag
+        </Button>
+      </div>
     </div>
   );
 }

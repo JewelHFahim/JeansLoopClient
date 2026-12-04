@@ -60,7 +60,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
   return (
     <section className="relative bg-gradient-to-b from-amber-50/50 via-orange-50/15 to-white pt-6 pb-12 sm:pt-8 sm:pb-14 border-y border-neutral-200/80 mb-10 overflow-hidden">
       {/* Decorative subtle ambient glow */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden md:block absolute top-0 right-1/4 w-96 h-96 bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Section Header */}

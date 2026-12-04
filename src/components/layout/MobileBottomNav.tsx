@@ -83,7 +83,7 @@ export function MobileBottomNav({ initialCategories = [] }: MobileBottomNavProps
                 type="button"
                 onClick={() => setIsCategoryOpen(false)}
                 aria-label="Close Categories"
-                className="p-1 text-neutral-500 hover:text-black"
+                className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-neutral-500 hover:text-black"
               >
                 <X className="h-5 w-5" />
               </button>

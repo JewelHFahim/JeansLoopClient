@@ -104,7 +104,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
 
           {/* Hover Overlay */}
           {!compact && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <div className="hidden md:flex absolute inset-0 items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
               <span className="bg-white border-2 border-black px-4 py-2 text-[10px] font-black uppercase tracking-widest text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                 View Product
               </span>

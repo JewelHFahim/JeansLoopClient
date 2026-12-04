@@ -47,7 +47,7 @@ export function Providers({
     <QueryClientProvider client={queryClient}>
       {children}
       <CartDrawer />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
   );
 }

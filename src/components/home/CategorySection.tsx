@@ -85,7 +85,7 @@ export function CategorySection({
         <div className="lg:col-span-4 h-full">
           <Link
             href={`/shop?category=${encodeURIComponent(category.slug)}`}
-            className="group relative flex flex-col justify-between h-full min-h-[460px] lg:min-h-0 w-full border-2 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden bg-black"
+            className="group relative flex flex-col justify-between h-full min-h-[240px] sm:min-h-[320px] lg:min-h-0 w-full border-2 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden bg-black"
           >
             {/* Full-bleed promotional image with object-fit: cover */}
             <Image

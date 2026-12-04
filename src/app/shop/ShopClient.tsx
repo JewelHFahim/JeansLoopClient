@@ -409,13 +409,13 @@ export function ShopClient({
         </div>
 
         {/* Search, Sort & Mobile Filters Button */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="relative w-full sm:w-48 md:w-56">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="col-span-2 relative w-full sm:w-48 md:w-56">
             <Input
               placeholder="Search products..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full h-9 pl-8 pr-7 text-[10px]"
+              className="w-full h-10 sm:h-9 pl-8 pr-9 text-xs sm:text-[10px]"
             />
             <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             {searchInput && (
@@ -425,7 +425,7 @@ export function ShopClient({
                   setSearchInput('');
                   updateFilters({ keyword: undefined, page: 1 });
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black p-0.5"
+                className="absolute right-1 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black p-2"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -436,7 +436,7 @@ export function ShopClient({
           <select
             value={sort}
             onChange={(e) => updateFilters({ sort: e.target.value, page: 1 })}
-            className="h-9 border-2 border-black bg-white px-2.5 text-[10px] font-black uppercase tracking-wider outline-none cursor-pointer"
+            className="h-10 sm:h-9 w-full sm:w-auto border-2 border-black bg-white px-2.5 text-[10px] font-black uppercase tracking-wider outline-none cursor-pointer"
           >
             <option value="newest">Latest Releases</option>
             <option value="price-low">Price: Low to High</option>
@@ -448,7 +448,7 @@ export function ShopClient({
             variant={activeFiltersCount > 0 ? 'default' : 'outline'}
             size="sm"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="md:hidden h-9 px-3 text-[10px] flex items-center gap-1.5"
+            className="md:hidden h-10 w-full px-3 text-[10px] flex items-center justify-center gap-1.5"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Filters</span>
@@ -463,11 +463,20 @@ export function ShopClient({
 
       {/* Main Body: Sticky Filter Sidebar + Products Section */}
       <div className="flex flex-col md:flex-row gap-5 lg:gap-7 items-start">
-        {/* Left Filter Sidebar */}
+        {/* Mobile Filter Drawer Backdrop */}
+        {isSidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Left Filter Sidebar (Mobile Slide-Up Drawer / Desktop Sticky Sidebar) */}
         <aside
           className={`${
             isSidebarOpen ? 'block' : 'hidden'
-          } md:block w-full md:w-60 lg:w-64 shrink-0 space-y-5 border-b md:border-b-0 md:border-r border-black/15 pb-6 md:pb-6 md:pr-5 md:sticky md:top-20 bg-white z-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto`}
+          } fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto px-4 pt-4 pb-20 md:static md:inset-auto md:block w-full md:w-60 lg:w-64 shrink-0 space-y-5 md:border-b-0 md:border-r border-black/15 md:px-0 md:pt-0 md:pb-6 md:pr-5 md:sticky md:top-20 bg-white md:z-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto rounded-t-2xl md:rounded-none shadow-2xl md:shadow-none`}
         >
           {/* Header of Filters for Mobile / Desktop */}
           <div className="flex items-center justify-between pb-2 border-b border-black/15">
@@ -497,10 +506,10 @@ export function ShopClient({
             <button
               type="button"
               onClick={() => setIsSidebarOpen(false)}
-              className="md:hidden text-neutral-500 hover:text-black p-1"
+              className="md:hidden min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-neutral-500 hover:text-black"
               aria-label="Close filters"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -865,9 +874,9 @@ export function ShopClient({
           </div>
 
           {/* Mobile Bottom Action: Apply / View Results */}
-          <div className="md:hidden pt-4 border-t border-black/15">
+          <div className="md:hidden sticky bottom-0 bg-white pt-3 pb-4 border-t border-black/15">
             <Button
-              className="w-full h-10 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+              className="w-full h-11 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
               onClick={() => setIsSidebarOpen(false)}
             >
               View {totalProducts} Products

@@ -134,7 +134,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-rtl {
-    animation-duration: 60s;
+    animation-play-state: paused;
+  }
+  .dot-loader span,
+  .sweep-loader::after,
+  .skeleton {
+    animation: none;
   }
 }
 

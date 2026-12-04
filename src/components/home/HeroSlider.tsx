@@ -96,7 +96,7 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                     fill
                     priority={index === 0}
                     className={`object-cover transition-transform duration-1000 ease-out ${
-                      isActive ? 'scale-105' : 'scale-100'
+                      isActive ? 'md:scale-105' : 'scale-100'
                     }`}
                     sizes="100vw"
                   />

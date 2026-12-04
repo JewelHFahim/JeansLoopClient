@@ -37,6 +37,17 @@ function toCardProduct(p: Product): Product {
   };
 }
 
+function isProductDiscounted(p: Product): boolean {
+  const hasDiscountPrice = Boolean(
+    p.discountedPrice && p.discountedPrice > 0 && p.discountedPrice < p.price
+  );
+  const hasDiscountPct = Boolean(
+    (p.discountPercentage && p.discountPercentage > 0) ||
+      (p.discountAmount && p.discountAmount > 0)
+  );
+  return hasDiscountPrice || hasDiscountPct;
+}
+
 async function getHomeData(categories: Category[]) {
   try {
     const [slidersRes, discountRes, productsRes] = await Promise.all([
@@ -51,17 +62,12 @@ async function getHomeData(categories: Category[]) {
 
     const allProducts = Array.isArray(rawAllProducts) ? rawAllProducts.map(toCardProduct) : [];
 
-    // Ensure we gather at least 5 discount items if available across the catalog
+    // Strictly include only genuinely discounted products
     const discountProducts: Product[] = Array.isArray(rawDiscountProducts)
-      ? rawDiscountProducts.map(toCardProduct)
+      ? rawDiscountProducts.map(toCardProduct).filter(isProductDiscounted)
       : [];
     if (discountProducts.length < 5 && allProducts.length > 0) {
-      const extraDiscounted = allProducts.filter((p) => {
-        const hasDiscountPrice = Boolean(p.discountedPrice && p.discountedPrice > 0 && p.discountedPrice < p.price);
-        const hasDiscountPct = Boolean((p.discountPercentage && p.discountPercentage > 0) || (p.discountAmount && p.discountAmount > 0));
-        const hasComparePrice = Boolean(p.comparePrice && p.comparePrice > p.price);
-        return hasDiscountPrice || hasDiscountPct || hasComparePrice;
-      });
+      const extraDiscounted = allProducts.filter(isProductDiscounted);
       for (const p of extraDiscounted) {
         if (!discountProducts.some((d) => d._id === p._id)) {
           discountProducts.push(p);
