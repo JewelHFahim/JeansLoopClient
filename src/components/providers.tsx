@@ -2,9 +2,9 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
-import { Toaster } from 'sonner';
 import { useAuthStore } from '@/store/auth';
 import { CartDrawer } from '@/components/layout/CartDrawer';
+import { AppToaster } from '@/components/ui/AppToaster';
 import type { Category, SiteSettings } from '@/lib/api-types';
 
 interface ProvidersProps {
@@ -47,7 +47,7 @@ export function Providers({
     <QueryClientProvider client={queryClient}>
       {children}
       <CartDrawer />
-      <Toaster position="top-center" richColors closeButton />
+      <AppToaster position="top-center" />
     </QueryClientProvider>
   );
 }

@@ -30,3 +30,27 @@ export function buildWhatsAppUrl(
   );
   return `https://wa.me/${targetNumber}?text=${message}`;
 }
+
+/** Split a brand title into primary and secondary portions for two-tone wordmark styling. */
+export function splitBrandTitle(title: string): [string, string] {
+  const trimmed = title.trim();
+  if (!trimmed) return ['', ''];
+
+  const spaceIndex = trimmed.search(/\s+/);
+  if (spaceIndex > 0) {
+    return [trimmed.slice(0, spaceIndex), trimmed.slice(spaceIndex)];
+  }
+
+  const camelMatch = trimmed.slice(1).search(/[A-Z]/);
+  if (camelMatch >= 0) {
+    const splitAt = camelMatch + 1;
+    return [trimmed.slice(0, splitAt), trimmed.slice(splitAt)];
+  }
+
+  if (trimmed.length >= 2) {
+    const mid = Math.ceil(trimmed.length / 2);
+    return [trimmed.slice(0, mid), trimmed.slice(mid)];
+  }
+
+  return [trimmed, ''];
+}

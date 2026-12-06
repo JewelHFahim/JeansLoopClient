@@ -153,7 +153,7 @@ export function MobileBottomNav({ initialCategories = [] }: MobileBottomNavProps
             }}
             className="flex flex-col items-center justify-center gap-1 text-neutral-700 font-medium transition-colors cursor-pointer"
           >
-            <span className="relative inline-flex">
+            <span data-cart-target="mobile" className="relative inline-flex">
               <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
               {mounted && totalItems > 0 && (
                 <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-black border border-black leading-none">

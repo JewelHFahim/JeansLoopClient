@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -23,6 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/store/cart';
 import { formatPrice } from '@/lib/utils';
+import { flyToCart } from '@/lib/flyToCart';
 import { toast } from 'sonner';
 import { trackViewContent, trackAddToCart } from '@/lib/fpixel';
 import { ProductReviews } from '@/components/product/ProductReviews';
@@ -113,6 +114,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
 
   const addItem = useCartStore((state) => state.addItem);
   const openDrawer = useCartStore((state) => state.openDrawer);
+  const addToCartBtnRef = useRef<HTMLButtonElement>(null);
   const maxStock = selectedVariant ? Math.max(1, selectedVariant.stock) : undefined;
 
   const hasDiscount = Boolean(
@@ -178,7 +180,13 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
     toast.success(
       `"${product.name}"${itemColor !== 'Default' ? ` (${itemColor} / ${itemSize})` : ` (${itemSize})`} added to bag!`
     );
-    openDrawer();
+    flyToCart({
+      sourceElement: addToCartBtnRef.current,
+    });
+    // Keep desktop auto-opening the cart drawer while leaving mobile to open only on explicit cart tap.
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      window.setTimeout(() => openDrawer(), 450);
+    }
   };
 
   return (
@@ -445,6 +453,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
               </div>
 
               <Button
+                ref={addToCartBtnRef}
                 onClick={handleAddToCart}
                 className="flex-1 h-11 gap-2 text-xs font-black uppercase tracking-wider shadow-none"
               >

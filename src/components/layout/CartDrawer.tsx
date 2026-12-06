@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { X, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
@@ -11,6 +11,30 @@ import { formatPrice } from '@/lib/utils';
 export function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, removeItem, updateQuantity, getTotalPrice } =
     useCartStore();
+  const [shouldRender, setShouldRender] = useState(isDrawerOpen);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    if (isDrawerOpen) {
+      setShouldRender(true);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setIsVisible(true);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+
+    setIsVisible(false);
+    const timer = window.setTimeout(() => {
+      setShouldRender(false);
+    }, 380);
+    return () => window.clearTimeout(timer);
+  }, [isDrawerOpen]);
 
   useEffect(() => {
     if (!isDrawerOpen) return;
@@ -25,20 +49,31 @@ export function CartDrawer() {
     };
   }, [isDrawerOpen, closeDrawer]);
 
-  if (!isDrawerOpen) return null;
+  if (!shouldRender) return null;
 
   const subtotal = getTotalPrice();
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+    <div
+      className={`fixed inset-0 z-50 flex justify-end ${isVisible ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Bag"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity"
+        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 md:duration-[380ms] ease-out ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={closeDrawer}
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white border-l-2 border-black shadow-2xl">
+      <aside
+        className={`relative z-10 flex h-full w-full max-w-md flex-col bg-white border-l-2 border-black shadow-2xl will-change-transform transition-transform duration-300 md:duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/15 px-5 py-4">
           <div className="flex items-center gap-2">

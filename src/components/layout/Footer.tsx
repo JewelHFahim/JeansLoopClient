@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Facebook, Instagram, Youtube, MessageCircle, MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useSettings } from '@/hooks/useSettings';
 import { categoriesApi } from '@/lib/api';
+import { splitBrandTitle } from '@/lib/utils';
 import type { Category } from '@/lib/api-types';
 
 interface FooterProps {
@@ -31,6 +32,7 @@ export function Footer({
     staleTime: 5 * 60 * 1000,
   });
   const brandTitle = clientTitle || initialTitle || 'Fire Cutter';
+  const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
   const tagline = clientTagline || initialTagline || 'Export Mens clothing';
   const logo = clientLogo || initialLogo || '';
   const catalogLinks =
@@ -56,7 +58,10 @@ export function Footer({
                 <img src={logo} alt={brandTitle} className="h-8 w-auto brightness-0 invert" />
               ) : (
                 <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter leading-none">
-                  {brandTitle}
+                  <span>{brandFirst}</span>
+                  {brandSecond && (
+                    <span className="font-normal text-neutral-400">{brandSecond}</span>
+                  )}
                 </h3>
               )}
               <p className="text-xs text-neutral-400 font-medium leading-relaxed mt-2">{tagline}</p>

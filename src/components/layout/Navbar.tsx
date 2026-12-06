@@ -10,6 +10,7 @@ import { useCartStore } from '@/store/cart';
 import { useAuthStore } from '@/store/auth';
 import { useSettings } from '@/hooks/useSettings';
 import { categoriesApi } from '@/lib/api';
+import { splitBrandTitle } from '@/lib/utils';
 import type { Category } from '@/lib/api-types';
 
 const DEFAULT_NAV_LINKS = [
@@ -118,6 +119,7 @@ export function Navbar({
   });
 
   const brandTitle = clientTitle || initialBrandTitle || 'Fire Cutter';
+  const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
   const brandTagline = clientTagline || initialTagline || 'Export Mens clothing';
   const logo = clientLogo || initialLogo || '';
   const navLinks = buildNavLinks(categories);
@@ -150,7 +152,10 @@ export function Navbar({
           ) : (
             <>
               <div className="text-xl md:text-2xl font-black tracking-tighter uppercase leading-none text-black">
-                {brandTitle}
+                <span>{brandFirst}</span>
+                {brandSecond && (
+                  <span className="font-normal text-neutral-500">{brandSecond}</span>
+                )}
               </div>
               <span className="hidden sm:block text-[8px] font-medium italic tracking-[0.3em] text-neutral-400 uppercase leading-none mt-1">
                 {brandTagline}
@@ -212,6 +217,7 @@ export function Navbar({
                 size="icon"
                 onClick={openDrawer}
                 aria-label="Open Shopping Bag"
+                data-cart-target="desktop"
                 className="hidden md:inline-flex rounded-none relative"
               >
                 <ShoppingCart className="h-5 w-5" />

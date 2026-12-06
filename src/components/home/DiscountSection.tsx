@@ -128,7 +128,7 @@ export function DiscountSection({ products = [] }: DiscountSectionProps) {
 
             {/* Bottom Progress / Pagination Dots */}
             {scrollSnaps.length > 1 && (
-              <div className="flex items-center justify-center gap-1.5 mt-6">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 mt-6">
                 {scrollSnaps.map((_, index) => (
                   <button
                     key={index}

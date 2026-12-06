@@ -144,9 +144,10 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
           <div
             ref={scrollRef}
             onScroll={checkScroll}
-            className="bg-transparent flex items-center gap-3 sm:gap-5 md:gap-8 overflow-x-auto scroll-smooth py-1 px-1 sm:px-2 [&::-webkit-scrollbar]:hidden justify-start sm:justify-center"
+            className="bg-transparent overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
+            <div className="flex items-center justify-center gap-3 sm:gap-5 md:gap-8 w-max min-w-full px-1 sm:px-2">
             {/* 1. All Products Entry */}
             <Link
               href="/shop"
@@ -207,6 +208,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
                 </Link>
               );
             })}
+            </div>
           </div>
         </div>
       </div>
