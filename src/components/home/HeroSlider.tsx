@@ -111,19 +111,19 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                     {/* Minimalist Kicker / Tag */}
                     <div className="inline-flex items-center gap-2 mb-3">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-[10px] md:text-xs font-medium uppercase tracking-[0.25em] text-white/80">
+                      <span className="font-sans text-[10px] md:text-xs font-light uppercase tracking-[0.3em] text-white/75 antialiased">
                         New Season Drop
                       </span>
                     </div>
 
-                    {/* Headline - Clean, architectural sans-serif with refined tracking */}
-                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.1] mb-3 md:mb-4">
+                    {/* Headline - Modern minimalist geometric sans-serif with light weight and wide tracking */}
+                    <h1 className="font-sans text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-light uppercase tracking-[0.08em] text-white leading-[1.15] mb-3 md:mb-4 antialiased">
                       {slide.title}
                     </h1>
 
                     {/* Subtitle */}
                     {slide.subtitle && (
-                      <p className="text-xs sm:text-sm text-neutral-300 font-normal leading-relaxed mb-6 md:mb-8 line-clamp-2 sm:line-clamp-3 max-w-lg">
+                      <p className="font-sans text-xs sm:text-sm md:text-[15px] text-white/80 font-light tracking-[0.02em] leading-relaxed mb-6 md:mb-8 line-clamp-2 sm:line-clamp-3 max-w-lg antialiased">
                         {slide.subtitle}
                       </p>
                     )}
@@ -133,7 +133,7 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                       {slide.primaryCta && (
                         <Link
                           href={slide.primaryCta.href}
-                          className="group inline-flex items-center justify-center gap-2 h-10 md:h-11 px-6 rounded-full bg-white text-neutral-900 hover:bg-neutral-100 text-xs font-semibold tracking-wider uppercase transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                          className="group inline-flex items-center justify-center gap-2 h-10 md:h-11 px-6 rounded-full bg-white text-neutral-900 hover:bg-neutral-100 font-sans text-xs font-medium tracking-[0.15em] uppercase transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
                         >
                           <span>{slide.primaryCta.text}</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
@@ -142,7 +142,7 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                       {slide.secondaryCta && (
                         <Link
                           href={slide.secondaryCta.href}
-                          className="inline-flex items-center justify-center h-10 md:h-11 px-6 rounded-full border border-white/30 hover:border-white text-white hover:bg-white/10 text-xs font-semibold tracking-wider uppercase backdrop-blur-sm transition-all duration-200 active:scale-95"
+                          className="inline-flex items-center justify-center h-10 md:h-11 px-6 rounded-full border border-white/30 hover:border-white text-white hover:bg-white/10 font-sans text-xs font-medium tracking-[0.15em] uppercase backdrop-blur-sm transition-all duration-200 active:scale-95"
                         >
                           {slide.secondaryCta.text}
                         </Link>
