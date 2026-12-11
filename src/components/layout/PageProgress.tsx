@@ -12,12 +12,14 @@ function PageProgressInner() {
   const searchParams = useSearchParams();
   const barRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
 
   const start = useCallback(() => {
     const bar = barRef.current;
     if (!bar) return;
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
 
     bar.style.transition = 'none';
@@ -42,7 +44,7 @@ function PageProgressInner() {
     timerRef.current = setTimeout(() => {
       bar.style.transition = 'opacity 0.35s ease';
       bar.style.opacity = '0';
-      setTimeout(() => {
+      resetTimerRef.current = setTimeout(() => {
         if (barRef.current) barRef.current.style.width = '0%';
       }, 350);
     }, 160);
@@ -52,7 +54,12 @@ function PageProgressInner() {
     start();
     // Finish after a short settle — Next.js doesn't expose a "navigation complete" event in App Router
     const done = setTimeout(finish, 350);
-    return () => clearTimeout(done);
+    return () => {
+      clearTimeout(done);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, [pathname, searchParams, start, finish]);
 
   return (

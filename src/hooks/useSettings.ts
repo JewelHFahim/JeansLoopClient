@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { settingsApi } from '@/lib/api';
-import type { SiteSettings } from '@/lib/api-types';
+import { categoriesApi, settingsApi } from '@/lib/api';
+import type { Category, SiteSettings } from '@/lib/api-types';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   title: 'Fire Cutter',
@@ -85,4 +86,26 @@ export function useSettings() {
     whatsappClean,
     socialLinks,
   };
+}
+
+/**
+ * Shared categories hook that preserves SSR-seeded initialData without
+ * triggering duplicate client hydration fetches.
+ */
+export function useCategories(initialCategories: Category[] = []) {
+  const [seededAt] = useState(() => (initialCategories.length > 0 ? Date.now() : undefined));
+
+  const { data = initialCategories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const res = await categoriesApi.getAll();
+      return res.data.data;
+    },
+    initialData: initialCategories.length > 0 ? initialCategories : undefined,
+    initialDataUpdatedAt: seededAt,
+    staleTime: 5 * 60 * 1000,
+    refetchOnMount: false,
+  });
+
+  return data;
 }

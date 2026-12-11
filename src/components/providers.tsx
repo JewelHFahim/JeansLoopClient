@@ -22,7 +22,7 @@ export function Providers({
     const client = new QueryClient({
       defaultOptions: {
         queries: {
-          staleTime: 60 * 1000, // 1 min
+          staleTime: 5 * 60 * 1000, // 5 min — aligns with backend/ISR revalidation
           refetchOnWindowFocus: false,
           retry: 1,
         },

@@ -3,13 +3,11 @@
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
 import { ShoppingCart, User, Menu, LogOut, X, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/store/cart';
 import { useAuthStore } from '@/store/auth';
-import { useSettings } from '@/hooks/useSettings';
-import { categoriesApi } from '@/lib/api';
+import { useCategories, useSettings } from '@/hooks/useSettings';
 import { splitBrandTitle } from '@/lib/utils';
 import type { Category } from '@/lib/api-types';
 
@@ -105,18 +103,10 @@ export function Navbar({
 
   const totalItems = useCartStore((state) => state.getTotalItems());
   const openDrawer = useCartStore((state) => state.openDrawer);
-  const { isAuthenticated, logout } = useAuthStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logout = useAuthStore((state) => state.logout);
   const { siteName: clientTitle, tagline: clientTagline, logo: clientLogo } = useSettings();
-
-  const { data: categories = initialCategories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const res = await categoriesApi.getAll();
-      return res.data.data;
-    },
-    initialData: initialCategories.length > 0 ? initialCategories : undefined,
-    staleTime: 5 * 60 * 1000,
-  });
+  const categories = useCategories(initialCategories);
 
   const brandTitle = clientTitle || initialBrandTitle || 'Fire Cutter';
   const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
@@ -141,13 +131,21 @@ export function Navbar({
   };
 
   return (
-    <nav className="site-navbar sticky top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur-sm">
+    <nav className="site-navbar sticky top-0 z-50 border-b border-black/10 bg-white/95">
       <div className="container mx-auto flex h-14 md:h-16 items-center justify-between px-4">
         {/* Brand */}
         <Link href="/" className="flex flex-col items-start justify-center group gap-0.5">
           {logo ? (
             <div className="h-7 md:h-8 w-auto">
-              <img src={logo} alt={brandTitle} className="h-full w-auto object-contain" />
+              <img
+                src={logo}
+                alt={brandTitle}
+                width={120}
+                height={32}
+                decoding="async"
+                loading="eager"
+                className="h-full w-auto object-contain"
+              />
             </div>
           ) : (
             <>

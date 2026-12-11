@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Star, ThumbsUp, CheckCircle2, Plus, X, MessageSquare, ChevronDown, Lock, Clock, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,8 +28,9 @@ export function ProductReviews({
   onClose,
 }: ProductReviewsProps) {
   const { user, isAuthenticated } = useAuthStore();
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const identifier = productId || productSlug;
+  const reviewsQueryKey = useMemo(() => ['product-reviews', identifier], [identifier]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [submittedPending, setSubmittedPending] = useState(false);
   const [selectedStarFilter, setSelectedStarFilter] = useState<number | null>(null);
@@ -55,33 +57,20 @@ export function ProductReviews({
   // Helpful voted tracking
   const [votedHelpful, setVotedHelpful] = useState<Record<string, boolean>>({});
 
-  // Fetch reviews from API
-  useEffect(() => {
-    let isMounted = true;
-    async function loadReviews() {
-      setIsLoading(true);
+  // Cached fetch via React Query so closing/reopening reviews doesn't refetch unnecessarily
+  const { data: reviews = [], isLoading } = useQuery<Review[]>({
+    queryKey: reviewsQueryKey,
+    queryFn: async () => {
       try {
-        const identifier = productId || productSlug;
         const res = await reviewsApi.getByProduct(identifier);
-        if (isMounted) {
-          setReviews(res.data.data?.reviews || []);
-        }
+        return res.data.data?.reviews || [];
       } catch {
-        if (isMounted) {
-          setReviews([]);
-        }
-      } finally {
-        if (isMounted) setIsLoading(false);
+        return [];
       }
-    }
-
-    if (productId || productSlug) {
-      loadReviews();
-    }
-    return () => {
-      isMounted = false;
-    };
-  }, [productId, productSlug]);
+    },
+    enabled: Boolean(identifier),
+    staleTime: 60 * 1000,
+  });
 
   // Aggregate statistics
   const stats = useMemo(() => {
@@ -215,7 +204,7 @@ export function ProductReviews({
     }
 
     setVotedHelpful((prev) => ({ ...prev, [reviewId]: true }));
-    setReviews((prev) =>
+    queryClient.setQueryData<Review[]>(reviewsQueryKey, (prev = []) =>
       prev.map((r) => (r._id === reviewId ? { ...r, helpfulCount: (r.helpfulCount || 0) + 1 } : r))
     );
 

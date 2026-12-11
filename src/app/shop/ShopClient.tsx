@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ProductCardSkeleton } from '@/components/ui/skeleton';
 import { Loader } from '@/components/ui/loader';
-import { productsApi, categoriesApi } from '@/lib/api';
+import { productsApi } from '@/lib/api';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useCategories } from '@/hooks/useSettings';
 import { trackSearch } from '@/lib/fpixel';
 import {
   SlidersHorizontal,
@@ -84,6 +85,7 @@ export function ShopClient({
 
   const [searchInput, setSearchInput] = useState(initialKeyword);
   const debouncedSearch = useDebounce(searchInput, 400);
+  const lastUrlKeywordRef = useRef(initialKeyword);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -104,6 +106,7 @@ export function ShopClient({
   useEffect(() => {
     const currentParam = searchParams.get('keyword') || '';
     if (debouncedSearch !== currentParam) {
+      lastUrlKeywordRef.current = debouncedSearch;
       updateFilters({ keyword: debouncedSearch || undefined, page: 1 }, true);
       if (debouncedSearch && debouncedSearch.trim().length > 1) {
         trackSearch(debouncedSearch.trim());
@@ -114,7 +117,8 @@ export function ShopClient({
   // Keep search input in sync if URL changes externally (e.g. navigation, browser back/forward, reset)
   useEffect(() => {
     const urlKeyword = searchParams.get('keyword') || '';
-    if (urlKeyword !== searchInput) {
+    if (urlKeyword !== lastUrlKeywordRef.current) {
+      lastUrlKeywordRef.current = urlKeyword;
       setSearchInput(urlKeyword);
     }
   }, [searchParams]);
@@ -289,12 +293,16 @@ export function ShopClient({
     debouncedSearch,
   ]);
   const initialSignatureRef = useRef<string | null>(null);
+  const [ssrDataUpdatedAt] = useState(() => (initialProducts.length > 0 ? Date.now() : undefined));
   if (initialSignatureRef.current === null && initialProducts.length > 0) {
     initialSignatureRef.current = currentQuerySignature;
   }
 
-  // Queries with SSR initialData for instant First Contentful Paint
-  const { data: productsData, isLoading } = useQuery({
+  const hasMatchingSsrData =
+    initialProducts.length > 0 && initialSignatureRef.current === currentQuerySignature;
+
+  // Queries with SSR initialData + updatedAt timestamp so hydration reuses SSR payload without immediate refetch
+  const { data: productsData, isLoading, isFetching } = useQuery({
     queryKey: ['products', category, discount, sort, minPrice, maxPrice, sizeParam, stockStatus, page, limit, debouncedSearch],
     queryFn: async () => {
       const res = await productsApi.getAll({
@@ -311,24 +319,19 @@ export function ShopClient({
       });
       return res.data;
     },
-    initialData:
-      initialProducts.length > 0 && initialSignatureRef.current === currentQuerySignature
-        ? {
-            success: true,
-            data: initialProducts,
-            pagination: initialPagination || { page, limit, total: initialProducts.length, pages: 1 },
-          }
-        : undefined,
+    initialData: hasMatchingSsrData
+      ? {
+          success: true,
+          data: initialProducts,
+          pagination: initialPagination || { page, limit, total: initialProducts.length, pages: 1 },
+        }
+      : undefined,
+    initialDataUpdatedAt: hasMatchingSsrData ? ssrDataUpdatedAt : undefined,
+    staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
-  const { data: categoriesRes } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const res = await categoriesApi.getAll();
-      return res.data.data;
-    },
-    initialData: initialCategories.length > 0 ? initialCategories : undefined,
-  });
+  const categories = useCategories(initialCategories);
 
   // Query distinct sizes from backend for the currently selected category (or all)
   const { data: serverSizesRes } = useQuery({
@@ -341,12 +344,11 @@ export function ShopClient({
         return [];
       }
     },
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
   });
 
   const products = productsData?.data || [];
   const pagination = productsData?.pagination;
-  const categories = categoriesRes || [];
   const serverSizes = serverSizesRes || [];
 
   // Merge available sizes intelligently:
@@ -891,7 +893,7 @@ export function ShopClient({
             {/* Left: Product Counter */}
             <div className="flex items-center justify-between sm:justify-start gap-2">
               <p className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-black">
-                {isLoading ? (
+                {isLoading || isFetching ? (
                   <span className="text-neutral-400 flex items-center gap-1.5">
                     <Loader variant="dots" className="text-neutral-400" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">Updating…</span>

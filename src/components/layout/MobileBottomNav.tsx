@@ -3,12 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
 import { Home, LayoutGrid, ShoppingCart, MessageSquare, User, X, ChevronRight } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import { useAuthStore } from '@/store/auth';
-import { useSettings } from '@/hooks/useSettings';
-import { categoriesApi } from '@/lib/api';
+import { useCategories, useSettings } from '@/hooks/useSettings';
 import { buildWhatsAppUrl, cn } from '@/lib/utils';
 import type { Category } from '@/lib/api-types';
 
@@ -25,16 +23,7 @@ export function MobileBottomNav({ initialCategories = [] }: MobileBottomNavProps
   const openDrawer = useCartStore((state) => state.openDrawer);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { whatsappClean, phone, siteName } = useSettings();
-
-  const { data: categories = initialCategories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const res = await categoriesApi.getAll();
-      return res.data.data;
-    },
-    initialData: initialCategories.length > 0 ? initialCategories : undefined,
-    staleTime: 5 * 60 * 1000,
-  });
+  const categories = useCategories(initialCategories);
 
   useEffect(() => {
     setMounted(true);
@@ -71,7 +60,7 @@ export function MobileBottomNav({ initialCategories = [] }: MobileBottomNavProps
           aria-label="Browse Categories"
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/45"
             onClick={() => setIsCategoryOpen(false)}
           />
           <div className="relative z-10 mb-16 bg-white rounded-t-2xl border-t border-neutral-200 shadow-2xl max-h-[70vh] flex flex-col">

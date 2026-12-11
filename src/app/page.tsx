@@ -4,38 +4,9 @@ import { DiscountSection } from '@/components/home/DiscountSection';
 import { CategorySection } from '@/components/home/CategorySection';
 import type { Category, Product, Slider } from '@/lib/api-types';
 import { getSiteCategories, getSiteSettings } from '@/lib/settings';
+import { toCardProduct } from '@/lib/utils';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-
-/** Strip heavy detail-only fields (description, sizeChart, highlights, extra images) before serializing cards */
-function toCardProduct(p: Product): Product {
-  return {
-    _id: p._id,
-    name: p.name,
-    slug: p.slug,
-    color: p.color,
-    description: '',
-    highlights: [],
-    price: p.price,
-    comparePrice: p.comparePrice,
-    discountAmount: p.discountAmount,
-    discountPercentage: p.discountPercentage,
-    discountedPrice: p.discountedPrice,
-    category: p.category,
-    images: p.images?.slice(0, 1) || [],
-    variants: (p.variants || []).map((v) => ({
-      sku: v.sku,
-      size: v.size,
-      color: v.color,
-      price: v.price,
-      stock: v.stock,
-    })),
-    sizeChart: [],
-    isDraft: p.isDraft,
-    createdAt: p.createdAt,
-    updatedAt: p.updatedAt,
-  };
-}
 
 function isProductDiscounted(p: Product): boolean {
   const hasDiscountPrice = Boolean(
@@ -137,7 +108,8 @@ export default async function HomePage() {
             <CategorySection
               key={category._id}
               category={category}
-              products={categoryProducts}
+              products={categoryProducts.slice(0, 8)}
+              totalCount={categoryProducts.length}
               index={index}
               siteName={siteName}
             />

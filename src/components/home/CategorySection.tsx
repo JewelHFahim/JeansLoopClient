@@ -1,17 +1,15 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ProductCard } from '@/components/product/ProductCard';
 import type { Category, Product } from '@/lib/api-types';
-import { useSettings } from '@/hooks/useSettings';
 
 interface CategorySectionProps {
   category: Category;
   products: Product[];
   index: number;
   siteName?: string;
+  totalCount?: number;
 }
 
 // Category-specific high-resolution fashion banner presets
@@ -40,9 +38,9 @@ export function CategorySection({
   products,
   index,
   siteName: propSiteName,
+  totalCount: propTotalCount,
 }: CategorySectionProps) {
-  const { siteName: hookSiteName } = useSettings();
-  const siteName = propSiteName || hookSiteName;
+  const siteName = propSiteName || 'Fire Cutter';
   const slugKey = category.slug.toLowerCase().trim();
   const bannerImage =
     category.image ||
@@ -53,10 +51,12 @@ export function CategorySection({
     CATEGORY_TAGLINES[slugKey] ||
     `${category.name} Collection • Premium Quality Craftsmanship`;
 
-  // Strictly display only this category's products (up to 7 items + 1 "VIEW MORE" card)
+  // Strictly display only this category's products (up to 7 items + 1 "VIEW MORE" overlay card using the 8th product preview)
   const displayProducts = products || [];
   const cards = displayProducts.slice(0, 7);
-  const totalCount = products.length;
+  const eighthProduct = displayProducts[7];
+  const overlayImage = eighthProduct?.images?.[0] || bannerImage;
+  const totalCount = propTotalCount ?? products.length;
 
   return (
     <section className="container mx-auto px-4 my-10 md:my-14">
@@ -141,16 +141,29 @@ export function CategorySection({
             {/* 8th Slot: "VIEW MORE" Overlay Card (2nd row, 4th column) */}
             <Link
               href={`/shop?category=${encodeURIComponent(category.slug)}`}
-              className="group relative flex flex-col justify-between p-4 sm:p-5 bg-black text-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-neutral-900 transition-all overflow-hidden h-full min-h-[190px]"
+              className="group relative flex flex-col justify-between p-4 sm:p-5 bg-transparent text-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all overflow-hidden h-full min-h-[190px]"
             >
+              {/* 8th product (or category fallback) visible underneath the translucent black overlay */}
+              <Image
+                src={overlayImage}
+                alt={eighthProduct?.name || category.name}
+                fill
+                loading="lazy"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+
+              {/* Semi-transparent black overlay */}
+              <div className="absolute inset-0 bg-black/45 group-hover:bg-black/60 transition-colors" />
+
               {/* Subtle background stencil watermark */}
-              <div className="absolute -right-3 -bottom-4 text-neutral-800 opacity-40 select-none pointer-events-none text-6xl font-black italic uppercase leading-none">
+              <div className="absolute -right-3 -bottom-4 z-10 text-white/15 select-none pointer-events-none text-6xl font-black italic uppercase leading-none">
                 +MORE
               </div>
 
               {/* Card Top */}
               <div className="relative z-10 flex items-center justify-between">
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-400">
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-400 drop-shadow-sm">
                   CATEGORY ARCHIVE
                 </span>
                 <div className="w-7 h-7 border-2 border-white flex items-center justify-center bg-white text-black group-hover:bg-amber-400 group-hover:border-amber-400 transition-colors">
@@ -160,13 +173,13 @@ export function CategorySection({
 
               {/* Card Bottom: "VIEW MORE" Callout */}
               <div className="relative z-10 mt-auto pt-4">
-                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
+                <p className="text-[10px] font-bold text-neutral-200 uppercase tracking-wider mb-1 drop-shadow-sm">
                   {totalCount > 7 ? `+${totalCount - 7} More In Registry` : 'Complete Collection'}
                 </p>
-                <h4 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter leading-none text-white group-hover:text-amber-400 transition-colors">
+                <h4 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter leading-none text-white group-hover:text-amber-400 transition-colors drop-shadow-sm">
                   VIEW MORE →
                 </h4>
-                <span className="text-[9px] font-black uppercase tracking-widest text-neutral-300 block mt-2 underline underline-offset-2">
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/90 block mt-2 underline underline-offset-2 drop-shadow-sm">
                   BROWSE ALL {category.name.toUpperCase()}
                 </span>
               </div>

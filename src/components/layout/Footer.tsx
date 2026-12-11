@@ -1,10 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
 import { Facebook, Instagram, Youtube, MessageCircle, MapPin, Phone, Mail, Clock } from 'lucide-react';
-import { useSettings } from '@/hooks/useSettings';
-import { categoriesApi } from '@/lib/api';
+import { useCategories, useSettings } from '@/hooks/useSettings';
 import { splitBrandTitle } from '@/lib/utils';
 import type { Category } from '@/lib/api-types';
 
@@ -22,15 +20,7 @@ export function Footer({
   initialCategories = [],
 }: FooterProps = {}) {
   const { siteName: clientTitle, tagline: clientTagline, address, phone, email, businessHours, logo: clientLogo, socialLinks } = useSettings();
-  const { data: categories = initialCategories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const res = await categoriesApi.getAll();
-      return res.data.data;
-    },
-    initialData: initialCategories.length > 0 ? initialCategories : undefined,
-    staleTime: 5 * 60 * 1000,
-  });
+  const categories = useCategories(initialCategories);
   const brandTitle = clientTitle || initialTitle || 'Fire Cutter';
   const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
   const tagline = clientTagline || initialTagline || 'Export Mens clothing';
@@ -55,7 +45,15 @@ export function Footer({
           <div>
             <div className="flex flex-col items-start gap-2 mb-6">
               {logo ? (
-                <img src={logo} alt={brandTitle} className="h-8 w-auto brightness-0 invert" />
+                <img
+                  src={logo}
+                  alt={brandTitle}
+                  width={120}
+                  height={32}
+                  decoding="async"
+                  loading="lazy"
+                  className="h-8 w-auto brightness-0 invert"
+                />
               ) : (
                 <h3 className="text-3xl font-black text-white uppercase italic tracking-tighter leading-none">
                   <span>{brandFirst}</span>

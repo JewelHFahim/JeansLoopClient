@@ -1,12 +1,14 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ProductClient } from './ProductClient';
 import type { Product } from '@/lib/api-types';
 import { getSiteSettings } from '@/lib/settings';
+import { toCardProduct } from '@/lib/utils';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
-async function getProduct(slug: string): Promise<Product | null> {
+const getProduct = cache(async (slug: string): Promise<Product | null> => {
   try {
     const res = await fetch(`${API_URL}/products/${slug}`, {
       next: { revalidate: 60 },
@@ -17,7 +19,7 @@ async function getProduct(slug: string): Promise<Product | null> {
   } catch {
     return null;
   }
-}
+});
 
 async function getRelatedProducts(category: string | undefined, currentProductId: string): Promise<Product[]> {
   try {
@@ -51,7 +53,7 @@ async function getRelatedProducts(category: string | undefined, currentProductId
       }
     }
 
-    return items.slice(0, 5);
+    return items.slice(0, 5).map(toCardProduct);
   } catch {
     return [];
   }
@@ -76,15 +78,16 @@ export async function generateMetadata({
   const pageUrl = `/product/${product.slug}`;
   const settings = await getSiteSettings();
   const siteTitle = settings.title || 'Store';
+  const shortDesc = (product.description || '').slice(0, 160);
 
   return {
     title: product.name,
-    description: product.description.slice(0, 160),
+    description: shortDesc,
     openGraph: {
       type: 'website',
       url: pageUrl,
       title: `${product.name} | ${siteTitle}`,
-      description: product.description.slice(0, 160),
+      description: shortDesc,
       images: primaryImage
         ? [
             {
@@ -99,7 +102,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
       title: `${product.name} | ${siteTitle}`,
-      description: product.description.slice(0, 160),
+      description: shortDesc,
       images: primaryImage ? [primaryImage] : [],
     },
   };

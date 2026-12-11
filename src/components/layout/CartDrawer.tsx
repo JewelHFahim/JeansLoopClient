@@ -9,8 +9,8 @@ import { useCartStore } from '@/store/cart';
 import { formatPrice } from '@/lib/utils';
 
 export function CartDrawer() {
-  const { items, isDrawerOpen, closeDrawer, removeItem, updateQuantity, getTotalPrice } =
-    useCartStore();
+  const isDrawerOpen = useCartStore((state) => state.isDrawerOpen);
+  const closeDrawer = useCartStore((state) => state.closeDrawer);
   const [shouldRender, setShouldRender] = useState(isDrawerOpen);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -51,6 +51,21 @@ export function CartDrawer() {
 
   if (!shouldRender) return null;
 
+  return <CartDrawerPanel isVisible={isVisible} closeDrawer={closeDrawer} />;
+}
+
+function CartDrawerPanel({
+  isVisible,
+  closeDrawer,
+}: {
+  isVisible: boolean;
+  closeDrawer: () => void;
+}) {
+  const items = useCartStore((state) => state.items);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const getTotalPrice = useCartStore((state) => state.getTotalPrice);
+
   const subtotal = getTotalPrice();
 
   return (
@@ -62,7 +77,7 @@ export function CartDrawer() {
     >
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 md:duration-[380ms] ease-out ${
+        className={`fixed inset-0 bg-black/50 transition-opacity duration-300 md:duration-[380ms] ease-out ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
         onClick={closeDrawer}

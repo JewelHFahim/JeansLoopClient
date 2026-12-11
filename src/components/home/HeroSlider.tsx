@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import Link from 'next/link';
@@ -38,15 +38,16 @@ interface HeroSliderProps {
 const AUTOPLAY_DELAY = 5500;
 
 export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
-  const [autoplay] = useState(() =>
-    Autoplay({ delay: AUTOPLAY_DELAY, stopOnInteraction: false })
+  const slides = initialSliders.length > 0 ? initialSliders : defaultSlides;
+  const hasMultipleSlides = slides.length > 1;
+
+  const plugins = useMemo(
+    () => (hasMultipleSlides ? [Autoplay({ delay: AUTOPLAY_DELAY, stopOnInteraction: false })] : []),
+    [hasMultipleSlides]
   );
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, duration: 25 }, [autoplay]);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: hasMultipleSlides, duration: 25 }, plugins);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
-
-  const slides = initialSliders.length > 0 ? initialSliders : defaultSlides;
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
@@ -55,7 +56,6 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    setScrollSnaps(emblaApi.scrollSnapList());
     emblaApi.on('select', onSelect);
     emblaApi.on('reInit', onSelect);
     onSelect();
@@ -95,6 +95,7 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                     alt={slide.title}
                     fill
                     priority={index === 0}
+                    fetchPriority={index === 0 ? 'high' : undefined}
                     className={`object-cover transition-transform duration-1000 ease-out ${
                       isActive ? 'md:scale-105' : 'scale-100'
                     }`}
@@ -142,7 +143,7 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
                       {slide.secondaryCta && (
                         <Link
                           href={slide.secondaryCta.href}
-                          className="inline-flex items-center justify-center h-10 md:h-11 px-6 rounded-full border border-white/30 hover:border-white text-white hover:bg-white/10 font-sans text-xs font-medium tracking-[0.15em] uppercase backdrop-blur-sm transition-all duration-200 active:scale-95"
+                          className="inline-flex items-center justify-center h-10 md:h-11 px-6 rounded-full border border-white/30 hover:border-white text-white bg-black/25 hover:bg-white/10 font-sans text-xs font-medium tracking-[0.15em] uppercase transition-all duration-200 active:scale-95"
                         >
                           {slide.secondaryCta.text}
                         </Link>
@@ -157,10 +158,11 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
       </div>
 
       {/* Modern Floating Bottom Controls Bar */}
+      {hasMultipleSlides && (
       <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 pointer-events-none">
         <div className="container mx-auto px-5 sm:px-8 md:px-12 flex items-center justify-between">
           {/* Slide Progress / Counter */}
-          <div className="pointer-events-auto flex items-center gap-4 bg-black/40 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full">
+          <div className="pointer-events-auto flex items-center gap-4 bg-black/60 border border-white/10 px-4 py-2 rounded-full">
             {/* Numerical Fraction Counter (e.g., 01 / 02) */}
             <div className="flex items-center text-[11px] font-mono tracking-widest text-white/70">
               <span className="font-semibold text-white">
@@ -187,25 +189,26 @@ export function HeroSlider({ initialSliders = [] }: HeroSliderProps) {
             </div>
           </div>
 
-          {/* Minimalist Glass Prev/Next Arrows */}
+          {/* Minimalist Prev/Next Arrows */}
           <div className="pointer-events-auto flex items-center gap-2">
             <button
               onClick={scrollPrev}
               aria-label="Previous slide"
-              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/40 backdrop-blur-md text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/60 text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={scrollNext}
               aria-label="Next slide"
-              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/40 backdrop-blur-md text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-white/20 bg-black/60 text-white/80 hover:text-white hover:bg-white/20 hover:border-white/50 active:scale-90 transition-all flex items-center justify-center"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 }

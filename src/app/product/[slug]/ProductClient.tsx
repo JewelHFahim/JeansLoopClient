@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -26,9 +27,20 @@ import { formatPrice } from '@/lib/utils';
 import { flyToCart } from '@/lib/flyToCart';
 import { toast } from 'sonner';
 import { trackViewContent, trackAddToCart } from '@/lib/fpixel';
-import { ProductReviews } from '@/components/product/ProductReviews';
 import { ProductCard } from '@/components/product/ProductCard';
 import type { Product, ProductVariant } from '@/lib/api-types';
+
+const ProductReviews = dynamic(
+  () => import('@/components/product/ProductReviews').then((mod) => mod.ProductReviews),
+  {
+    loading: () => (
+      <div className="space-y-4 py-8">
+        <div className="h-8 w-48 skeleton" />
+        <div className="h-40 skeleton" />
+      </div>
+    ),
+  }
+);
 
 interface ProductClientProps {
   product: Product;
@@ -54,7 +66,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
 
   // Main Image Zoom & Lightbox States
   const [isHovered, setIsHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const zoomWrapperRef = useRef<HTMLDivElement>(null);
   const [imageFit, setImageFit] = useState<'contain' | 'cover'>('contain');
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxZoom, setLightboxZoom] = useState(1);
@@ -82,11 +94,18 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
     setLightboxZoom(1);
   };
 
+  const handlePrevImageRef = useRef(handlePrevImage);
+  const handleNextImageRef = useRef(handleNextImage);
+  handlePrevImageRef.current = handlePrevImage;
+  handleNextImageRef.current = handleNextImage;
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const wrapper = zoomWrapperRef.current;
+    if (!wrapper) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    setMousePos({ x, y });
+    wrapper.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
   };
 
   useEffect(() => {
@@ -99,9 +118,9 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
         setIsLightboxOpen(false);
         setLightboxZoom(1);
       } else if (e.key === 'ArrowLeft') {
-        handlePrevImage();
+        handlePrevImageRef.current();
       } else if (e.key === 'ArrowRight') {
-        handleNextImage();
+        handleNextImageRef.current();
       }
     };
 
@@ -110,7 +129,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isLightboxOpen, activeImageIndex, productImages]);
+  }, [isLightboxOpen]);
 
   const addItem = useCartStore((state) => state.addItem);
   const openDrawer = useCartStore((state) => state.openDrawer);
@@ -212,25 +231,31 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
               <div
                 className="relative w-full h-full overflow-hidden cursor-zoom-in"
                 onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
+                onMouseLeave={() => {
+                  setIsHovered(false);
+                  if (zoomWrapperRef.current) {
+                    zoomWrapperRef.current.style.transformOrigin = '50% 50%';
+                  }
+                }}
                 onMouseMove={handleMouseMove}
                 onClick={() => setIsLightboxOpen(true)}
               >
-                <Image
-                  src={selectedImage}
-                  alt={product.name}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className={`transition-transform duration-150 ease-out ${
-                    imageFit === 'contain' ? 'object-contain' : 'object-cover'
-                  } ${isHovered ? 'scale-[1.75]' : 'scale-100'}`}
-                  style={
-                    isHovered
-                      ? { transformOrigin: `${mousePos.x}% ${mousePos.y}%` }
-                      : undefined
-                  }
-                />
+                <div
+                  ref={zoomWrapperRef}
+                  className={`relative w-full h-full transition-transform duration-150 ease-out will-change-transform ${
+                    isHovered ? 'scale-[1.75]' : 'scale-100'
+                  }`}
+                >
+                  <Image
+                    src={selectedImage}
+                    alt={product.name}
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className={imageFit === 'contain' ? 'object-contain' : 'object-cover'}
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex h-full w-full items-center justify-center text-neutral-400">
@@ -634,7 +659,7 @@ export function ProductClient({ product, relatedProducts = [] }: ProductClientPr
       {/* ── NATIVE FULLSCREEN IMAGE LIGHTBOX MODAL ── */}
       {isLightboxOpen && selectedImage && (
         <div
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-black/95 backdrop-blur-md p-4 sm:p-6 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-black/95 p-4 sm:p-6 animate-in fade-in duration-200"
           onClick={() => {
             setIsLightboxOpen(false);
             setLightboxZoom(1);

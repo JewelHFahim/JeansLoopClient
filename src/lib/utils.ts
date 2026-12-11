@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import type { Product } from './api-types';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -53,4 +54,34 @@ export function splitBrandTitle(title: string): [string, string] {
   }
 
   return [trimmed, ''];
+}
+
+/** Strip detail-only product fields before serializing card lists into RSC/client props. */
+export function toCardProduct(p: Product): Product {
+  return {
+    _id: p._id,
+    name: p.name,
+    slug: p.slug,
+    color: p.color,
+    description: '',
+    highlights: [],
+    price: p.price,
+    comparePrice: p.comparePrice,
+    discountAmount: p.discountAmount,
+    discountPercentage: p.discountPercentage,
+    discountedPrice: p.discountedPrice,
+    category: p.category,
+    images: p.images?.slice(0, 1) || [],
+    variants: (p.variants || []).map((v) => ({
+      sku: v.sku,
+      size: v.size,
+      color: v.color,
+      price: v.price,
+      stock: v.stock,
+    })),
+    sizeChart: [],
+    isDraft: p.isDraft,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  };
 }

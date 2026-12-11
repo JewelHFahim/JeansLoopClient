@@ -80,7 +80,13 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
   };
 
   useEffect(() => {
+    const el = scrollRef.current;
     checkScroll();
+    if (el && typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(checkScroll);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
     window.addEventListener('resize', checkScroll);
     return () => window.removeEventListener('resize', checkScroll);
   }, [categoryList]);
@@ -95,7 +101,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
   if (isLoading) {
     return (
       <div className={`container mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-2 sm:mb-3 ${className}`}>
-        <div className="max-w-4xl mx-auto bg-white/95 md:bg-white/65 md:backdrop-blur-2xl border border-white/60 rounded-3xl p-3 sm:p-4 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.7)] ring-1 ring-black/5">
+        <div className="max-w-4xl mx-auto bg-white/95 border border-white/60 rounded-3xl p-3 sm:p-4 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.7)] ring-1 ring-black/5">
           <div className="flex items-center justify-center gap-4 sm:gap-6 md:gap-8 overflow-hidden py-1">
             {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex flex-col items-center gap-2.5 shrink-0 animate-pulse">
@@ -116,13 +122,13 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
     <div className={`container mx-auto px-4 relative z-30 -mt-6 sm:-mt-8 md:-mt-10 mb-2 sm:mb-3 ${className}`}>
       <div className="relative max-w-4xl mx-auto">
         {/* Floating Capsule Container with Frosted Glass Effect */}
-        <div className="relative bg-white/90 md:bg-transparent md:backdrop-blur-md border border-white/60 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 md:p-4 shadow-[0_16px_45px_-12px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.8)] ring-1 ring-black/5 transition-all duration-300">
+        <div className="relative bg-white/90 md:bg-white/80 md:backdrop-blur-md border border-white/60 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 md:p-4 shadow-[0_16px_45px_-12px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.8)] ring-1 ring-black/5 transition-all duration-300">
           
           {/* Subtle Desktop Left Arrow */}
           {canScrollLeft && (
             <button
               onClick={() => handleScroll('left')}
-              className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-md border border-white/60 items-center justify-center text-gray-700 hover:text-black hover:bg-white hover:scale-105 active:scale-95 transition-all"
+              className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 shadow-md border border-white/60 items-center justify-center text-gray-700 hover:text-black hover:bg-white hover:scale-105 active:scale-95 transition-all"
               aria-label="Scroll categories left"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -133,7 +139,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
           {canScrollRight && (
             <button
               onClick={() => handleScroll('right')}
-              className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-md border border-white/60 items-center justify-center text-gray-700 hover:text-black hover:bg-white hover:scale-105 active:scale-95 transition-all"
+              className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 shadow-md border border-white/60 items-center justify-center text-gray-700 hover:text-black hover:bg-white hover:scale-105 active:scale-95 transition-all"
               aria-label="Scroll categories right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -153,7 +159,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
               href="/shop"
               className="group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 select-none cursor-pointer"
             >
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/90 shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
                 <div className="w-full h-full rounded-xl overflow-hidden relative bg-neutral-100">
                   <CategoryThumb
                     src={ALL_PRODUCTS_IMAGE}
@@ -188,7 +194,7 @@ export function CategoryBar({ categories, isLoading = false, className = '' }: C
                   className="group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 select-none cursor-pointer"
                 >
                   {/* Squircle Glass Thumbnail Badge */}
-                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/70 backdrop-blur-sm shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
+                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-2xl p-[3px] bg-white/90 shadow-sm border border-white/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md group-hover:border-black/30 group-hover:ring-2 group-hover:ring-black/10 overflow-hidden">
                     <div className="w-full h-full rounded-xl overflow-hidden relative bg-gray-100">
                       <CategoryThumb src={imageUrl} fallback={fallback} alt={c.name} />
                       {/* Gradient overlay for contrast */}

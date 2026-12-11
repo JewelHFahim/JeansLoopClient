@@ -2,7 +2,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { ShopClient } from './ShopClient';
 import ShopLoading from './loading';
-import type { PaginatedResponse, Product, Category } from '@/lib/api-types';
+import type { PaginatedResponse, Product } from '@/lib/api-types';
+import { getSiteCategories } from '@/lib/settings';
+import { toCardProduct } from '@/lib/utils';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -81,23 +83,13 @@ async function getInitialProducts(params: SearchParams): Promise<PaginatedRespon
     });
 
     if (!res.ok) return null;
-    return await res.json();
+    const json = (await res.json()) as PaginatedResponse<Product>;
+    return {
+      ...json,
+      data: Array.isArray(json.data) ? json.data.map(toCardProduct) : [],
+    };
   } catch {
     return null;
-  }
-}
-
-// Server-side prefetch for categories
-async function getInitialCategories(): Promise<Category[]> {
-  try {
-    const res = await fetch(`${API_URL}/categories`, {
-      next: { revalidate: 300 }, // 5 min ISR
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || [];
-  } catch {
-    return [];
   }
 }
 
@@ -105,7 +97,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const [initialProducts, initialCategories] = await Promise.all([
     getInitialProducts(params),
-    getInitialCategories(),
+    getSiteCategories(),
   ]);
 
   return (

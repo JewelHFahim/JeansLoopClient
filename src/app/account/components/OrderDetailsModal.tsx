@@ -14,7 +14,7 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
   if (!order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 animate-in fade-in">
       <div className="relative w-full max-w-2xl bg-white border-4 border-black p-6 md:p-8 shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex justify-between items-start border-b border-black/15 pb-4 mb-6">
