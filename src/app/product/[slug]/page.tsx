@@ -3,14 +3,12 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ProductClient } from './ProductClient';
 import type { Product } from '@/lib/api-types';
-import { getSiteSettings } from '@/lib/settings';
+import { getServerApiUrl, getSiteSettings } from '@/lib/settings';
 import { toCardProduct } from '@/lib/utils';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 const getProduct = cache(async (slug: string): Promise<Product | null> => {
   try {
-    const res = await fetch(`${API_URL}/products/${slug}`, {
+    const res = await fetch(`${getServerApiUrl()}/products/${slug}`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return null;
@@ -23,10 +21,11 @@ const getProduct = cache(async (slug: string): Promise<Product | null> => {
 
 async function getRelatedProducts(category: string | undefined, currentProductId: string): Promise<Product[]> {
   try {
+    const apiUrl = getServerApiUrl();
     let items: Product[] = [];
     if (category) {
       const res = await fetch(
-        `${API_URL}/products?category=${encodeURIComponent(category)}&limit=10`,
+        `${apiUrl}/products?category=${encodeURIComponent(category)}&limit=10`,
         { next: { revalidate: 60 } }
       );
       if (res.ok) {
@@ -38,7 +37,7 @@ async function getRelatedProducts(category: string | undefined, currentProductId
     }
 
     if (items.length < 5) {
-      const fallbackRes = await fetch(`${API_URL}/products?limit=10`, {
+      const fallbackRes = await fetch(`${apiUrl}/products?limit=10`, {
         next: { revalidate: 60 },
       });
       if (fallbackRes.ok) {

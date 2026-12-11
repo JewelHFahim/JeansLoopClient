@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Lock, Shield, Database, FileCheck, Mail, Phone } from 'lucide-react';
 import { useCustomerCareLang } from '@/hooks/useCustomerCareLang';
+import { useSettings } from '@/hooks/useSettings';
 import { CustomerCareHeader } from '@/components/customercare/CustomerCareHeader';
 
 interface PrivacyClientProps {
@@ -11,7 +12,20 @@ interface PrivacyClientProps {
   whatsappClean: string;
 }
 
-export function PrivacyClient({ siteName, email, whatsappClean }: PrivacyClientProps) {
+export function PrivacyClient({
+  siteName: initialSiteName,
+  email: initialEmail,
+  whatsappClean: initialWhatsappClean,
+}: PrivacyClientProps) {
+  const {
+    siteName: liveSiteName,
+    email: liveEmail,
+    whatsappClean: liveWhatsappClean,
+    hasLiveSettings,
+  } = useSettings();
+  const siteName = hasLiveSettings ? liveSiteName : initialSiteName;
+  const email = hasLiveSettings ? liveEmail : initialEmail;
+  const whatsappClean = hasLiveSettings ? liveWhatsappClean || initialWhatsappClean : initialWhatsappClean;
   const { lang, setLang } = useCustomerCareLang();
   const isBn = lang === 'bn';
 

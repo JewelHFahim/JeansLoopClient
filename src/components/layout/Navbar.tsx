@@ -105,13 +105,18 @@ export function Navbar({
   const openDrawer = useCartStore((state) => state.openDrawer);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const logout = useAuthStore((state) => state.logout);
-  const { siteName: clientTitle, tagline: clientTagline, logo: clientLogo } = useSettings();
+  const {
+    siteName: clientTitle,
+    tagline: clientTagline,
+    logo: clientLogo,
+    hasLiveSettings,
+  } = useSettings();
   const categories = useCategories(initialCategories);
 
-  const brandTitle = clientTitle || initialBrandTitle || 'Fire Cutter';
+  const brandTitle = hasLiveSettings ? clientTitle : initialBrandTitle || clientTitle || 'Fire Cutter';
   const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
-  const brandTagline = clientTagline || initialTagline || 'Export Mens clothing';
-  const logo = clientLogo || initialLogo || '';
+  const brandTagline = hasLiveSettings ? clientTagline : initialTagline || clientTagline || 'Export Mens clothing';
+  const logo = hasLiveSettings ? clientLogo : initialLogo || clientLogo || '';
   const navLinks = buildNavLinks(categories);
 
   useEffect(() => {

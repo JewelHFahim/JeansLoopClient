@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ProductCard } from '@/components/product/ProductCard';
+import { SiteBrandText } from '@/components/layout/SiteBrandText';
 import type { Category, Product } from '@/lib/api-types';
 
 interface CategorySectionProps {
@@ -106,7 +107,7 @@ export function CategorySection({
                 {category.name.toUpperCase()} COLLECTION
               </div>
               <p className="text-[9px] font-mono font-bold tracking-[0.25em] text-neutral-300 uppercase">
-                {siteName.toUpperCase()} // ARCHIVE {String(index + 1).padStart(2, '0')}
+                <SiteBrandText fallback={siteName} /> // ARCHIVE {String(index + 1).padStart(2, '0')}
               </p>
             </div>
 

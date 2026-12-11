@@ -10,7 +10,7 @@ import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { FacebookPixel } from '@/components/analytics/FacebookPixel';
 import { PageProgress } from '@/components/layout/PageProgress';
-import { getSiteCategories, getSiteSettings } from '@/lib/settings';
+import { fetchSiteSettingsWithStatus, getSiteCategories, getSiteSettings } from '@/lib/settings';
 
 const assistant = Assistant({
   subsets: ['latin'],
@@ -18,10 +18,10 @@ const assistant = Assistant({
   display: 'swap',
 });
 
-const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thefirecutter.store';
-const siteUrl = rawSiteUrl.startsWith('http://') || rawSiteUrl.startsWith('https://')
-  ? rawSiteUrl
-  : `https://${rawSiteUrl}`;
+function resolveSiteUrl(): string {
+  const raw = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://thefirecutter.store';
+  return raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+}
 const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = settings.title || 'Fire Cutter';
   const tagline = settings.tagline || 'Export Mens clothing';
   const description = `Shop high-quality collections at ${title}. Precision craftsmanship and exceptional comfort.`;
+  const siteUrl = resolveSiteUrl();
 
   let metadataBaseUrl: URL;
   try {
@@ -73,8 +74,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, categories] = await Promise.all([
-    getSiteSettings(),
+  const [{ settings, isFallback }, categories] = await Promise.all([
+    fetchSiteSettingsWithStatus(),
     getSiteCategories(),
   ]);
 
@@ -113,7 +114,11 @@ export default async function RootLayout({
           </>
         )}
         <FacebookPixel />
-        <Providers initialSettings={settings} initialCategories={categories}>
+        <Providers
+          initialSettings={isFallback ? undefined : settings}
+          hasLiveSettings={!isFallback}
+          initialCategories={categories}
+        >
           <PageProgress />
           <AnnouncementBar
             initialAnnouncement={settings.announcement}

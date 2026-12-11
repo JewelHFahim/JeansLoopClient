@@ -1,10 +1,17 @@
 import { cache } from 'react';
 import type { Category, SiteSettings } from './api-types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+export function getServerApiUrl(): string {
+  return (
+    process.env.INTERNAL_API_URL ||
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:5000/api/v1'
+  );
+}
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  title: 'Fire Cutter',
+  title: process.env.NEXT_PUBLIC_SITE_NAME || 'Fire Cutter',
   tagline: 'Export Mens clothing',
   logo: '',
   email: 'jeansloop21@gmail.com',
@@ -24,26 +31,44 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
 };
 
-export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+export interface SiteSettingsResult {
+  settings: SiteSettings;
+  isFallback: boolean;
+}
+
+export const fetchSiteSettingsWithStatus = cache(async (): Promise<SiteSettingsResult> => {
   try {
-    const res = await fetch(`${API_URL}/settings`, {
-      next: { revalidate: 300 },
+    const res = await fetch(`${getServerApiUrl()}/settings`, {
+      cache: 'no-store',
     });
-    if (!res.ok) return DEFAULT_SETTINGS;
+    if (!res.ok) {
+      return { settings: DEFAULT_SETTINGS, isFallback: true };
+    }
     const json = await res.json();
+    if (!json?.data) {
+      return { settings: DEFAULT_SETTINGS, isFallback: true };
+    }
     return {
-      ...DEFAULT_SETTINGS,
-      ...(json.data || {}),
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...json.data,
+      },
+      isFallback: false,
     };
   } catch {
-    return DEFAULT_SETTINGS;
+    return { settings: DEFAULT_SETTINGS, isFallback: true };
   }
+});
+
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+  const { settings } = await fetchSiteSettingsWithStatus();
+  return settings;
 });
 
 export const getSiteCategories = cache(async (): Promise<Category[]> => {
   try {
-    const res = await fetch(`${API_URL}/categories`, {
-      next: { revalidate: 300 },
+    const res = await fetch(`${getServerApiUrl()}/categories`, {
+      next: { revalidate: 60 },
     });
     if (!res.ok) return [];
     const json = await res.json();

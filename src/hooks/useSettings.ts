@@ -6,7 +6,7 @@ import { categoriesApi, settingsApi } from '@/lib/api';
 import type { Category, SiteSettings } from '@/lib/api-types';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  title: 'Fire Cutter',
+  title: process.env.NEXT_PUBLIC_SITE_NAME || 'Fire Cutter',
   tagline: 'Export Mens clothing',
   logo: '',
   email: 'jeansloop21@gmail.com',
@@ -33,9 +33,10 @@ export function useSettings() {
       const res = await settingsApi.get();
       return res.data.data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 30 * 1000,
   });
 
+  const hasLiveSettings = Boolean(settingsRes);
   const settings: SiteSettings = {
     ...DEFAULT_SETTINGS,
     ...(settingsRes || {}),
@@ -70,6 +71,7 @@ export function useSettings() {
 
   return {
     settings,
+    hasLiveSettings,
     isLoading,
     siteName,
     tagline,

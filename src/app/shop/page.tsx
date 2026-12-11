@@ -3,10 +3,8 @@ import type { Metadata } from 'next';
 import { ShopClient } from './ShopClient';
 import ShopLoading from './loading';
 import type { PaginatedResponse, Product } from '@/lib/api-types';
-import { getSiteCategories } from '@/lib/settings';
+import { getServerApiUrl, getSiteCategories } from '@/lib/settings';
 import { toCardProduct } from '@/lib/utils';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 interface SearchParams {
   category?: string;
@@ -78,7 +76,7 @@ async function getInitialProducts(params: SearchParams): Promise<PaginatedRespon
     query.set('page', params.page || '1');
     query.set('limit', params.limit || '12');
 
-    const res = await fetch(`${API_URL}/products?${query.toString()}`, {
+    const res = await fetch(`${getServerApiUrl()}/products?${query.toString()}`, {
       next: { revalidate: 60 },
     });
 

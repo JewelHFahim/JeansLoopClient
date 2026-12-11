@@ -2,6 +2,7 @@
 
 import { RotateCcw, CheckCircle2, AlertTriangle, Phone, Mail, Package, ShieldCheck } from 'lucide-react';
 import { useCustomerCareLang } from '@/hooks/useCustomerCareLang';
+import { useSettings } from '@/hooks/useSettings';
 import { CustomerCareHeader } from '@/components/customercare/CustomerCareHeader';
 
 interface ReturnsClientProps {
@@ -13,12 +14,25 @@ interface ReturnsClientProps {
 }
 
 export function ReturnsClient({
-  siteName,
-  email,
-  phone,
-  businessHours,
-  whatsappClean,
+  siteName: initialSiteName,
+  email: initialEmail,
+  phone: initialPhone,
+  businessHours: initialBusinessHours,
+  whatsappClean: initialWhatsappClean,
 }: ReturnsClientProps) {
+  const {
+    siteName: liveSiteName,
+    email: liveEmail,
+    phone: livePhone,
+    businessHours: liveBusinessHours,
+    whatsappClean: liveWhatsappClean,
+    hasLiveSettings,
+  } = useSettings();
+  const siteName = hasLiveSettings ? liveSiteName : initialSiteName;
+  const email = hasLiveSettings ? liveEmail : initialEmail;
+  const phone = hasLiveSettings ? livePhone : initialPhone;
+  const businessHours = hasLiveSettings ? liveBusinessHours : initialBusinessHours;
+  const whatsappClean = hasLiveSettings ? liveWhatsappClean || initialWhatsappClean : initialWhatsappClean;
   const { lang, setLang } = useCustomerCareLang();
   const isBn = lang === 'bn';
 

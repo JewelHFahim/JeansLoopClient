@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FileText, CheckCircle2, ShieldCheck, Scale, ArrowRight, Mail } from 'lucide-react';
 import { useCustomerCareLang } from '@/hooks/useCustomerCareLang';
+import { useSettings } from '@/hooks/useSettings';
 import { CustomerCareHeader } from '@/components/customercare/CustomerCareHeader';
 
 interface TermsClientProps {
@@ -10,7 +11,10 @@ interface TermsClientProps {
   email: string;
 }
 
-export function TermsClient({ siteName, email }: TermsClientProps) {
+export function TermsClient({ siteName: initialSiteName, email: initialEmail }: TermsClientProps) {
+  const { siteName: liveSiteName, email: liveEmail, hasLiveSettings } = useSettings();
+  const siteName = hasLiveSettings ? liveSiteName : initialSiteName;
+  const email = hasLiveSettings ? liveEmail : initialEmail;
   const { lang, setLang } = useCustomerCareLang();
   const isBn = lang === 'bn';
 

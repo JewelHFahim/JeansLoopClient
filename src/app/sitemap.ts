@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
+import { getServerApiUrl } from '@/lib/settings';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://thefirecutter.store';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const SITE_URL = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://thefirecutter.store';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const res = await fetch(`${API_URL}/products?limit=100`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${getServerApiUrl()}/products?limit=100`, { next: { revalidate: 3600 } });
     if (!res.ok) return staticRoutes;
 
     const data = await res.json();

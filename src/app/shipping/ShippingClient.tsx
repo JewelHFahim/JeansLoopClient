@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Truck, Clock, ShieldCheck, PackageCheck, AlertCircle, Phone, ArrowRight } from 'lucide-react';
 import { useCustomerCareLang } from '@/hooks/useCustomerCareLang';
+import { useSettings } from '@/hooks/useSettings';
 import { CustomerCareHeader } from '@/components/customercare/CustomerCareHeader';
 
 interface ShippingClientProps {
@@ -11,7 +12,20 @@ interface ShippingClientProps {
   whatsappClean: string;
 }
 
-export function ShippingClient({ siteName, phone, whatsappClean }: ShippingClientProps) {
+export function ShippingClient({
+  siteName: initialSiteName,
+  phone: initialPhone,
+  whatsappClean: initialWhatsappClean,
+}: ShippingClientProps) {
+  const {
+    siteName: liveSiteName,
+    phone: livePhone,
+    whatsappClean: liveWhatsappClean,
+    hasLiveSettings,
+  } = useSettings();
+  const siteName = hasLiveSettings ? liveSiteName : initialSiteName;
+  const phone = hasLiveSettings ? livePhone : initialPhone;
+  const whatsappClean = hasLiveSettings ? liveWhatsappClean || initialWhatsappClean : initialWhatsappClean;
   const { lang, setLang } = useCustomerCareLang();
 
   const isBn = lang === 'bn';

@@ -21,15 +21,20 @@ export function AnnouncementBar({
     announcement: clientAnnouncement,
     announcementEnabled: clientEnabled,
     announcementLink: clientLink,
+    hasLiveSettings,
     isLoading,
   } = useSettings();
 
-  // Prefer client settings if loaded, else initial server props
-  const rawAnnouncement = (clientAnnouncement?.trim() || initialAnnouncement?.trim() || '');
-  const isEnabled = !isLoading && clientEnabled !== undefined
-    ? clientEnabled
-    : (initialEnabled ?? false);
-  const linkHref = (clientLink?.trim() || initialLink?.trim() || '');
+  // Prefer live settings strictly once resolved so admin updates/clears take immediate effect
+  const rawAnnouncement = hasLiveSettings
+    ? clientAnnouncement.trim()
+    : initialAnnouncement?.trim() || '';
+  const isEnabled = hasLiveSettings
+    ? Boolean(clientEnabled)
+    : !isLoading && (initialEnabled ?? false);
+  const linkHref = hasLiveSettings
+    ? clientLink.trim()
+    : initialLink?.trim() || '';
 
   // Session dismiss check:
   // 1. Clear legacy permanent session dismissal so users can see the upgraded banner

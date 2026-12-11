@@ -19,12 +19,22 @@ export function Footer({
   initialLogo,
   initialCategories = [],
 }: FooterProps = {}) {
-  const { siteName: clientTitle, tagline: clientTagline, address, phone, email, businessHours, logo: clientLogo, socialLinks } = useSettings();
+  const {
+    siteName: clientTitle,
+    tagline: clientTagline,
+    address,
+    phone,
+    email,
+    businessHours,
+    logo: clientLogo,
+    socialLinks,
+    hasLiveSettings,
+  } = useSettings();
   const categories = useCategories(initialCategories);
-  const brandTitle = clientTitle || initialTitle || 'Fire Cutter';
+  const brandTitle = hasLiveSettings ? clientTitle : initialTitle || clientTitle || 'Fire Cutter';
   const [brandFirst, brandSecond] = splitBrandTitle(brandTitle);
-  const tagline = clientTagline || initialTagline || 'Export Mens clothing';
-  const logo = clientLogo || initialLogo || '';
+  const tagline = hasLiveSettings ? clientTagline : initialTagline || clientTagline || 'Export Mens clothing';
+  const logo = hasLiveSettings ? clientLogo : initialLogo || clientLogo || '';
   const catalogLinks =
     categories.length > 0
       ? categories.slice(0, 4).map((c) => ({

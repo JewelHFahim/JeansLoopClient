@@ -3,10 +3,8 @@ import { CategoryBar } from '@/components/home/CategoryBar';
 import { DiscountSection } from '@/components/home/DiscountSection';
 import { CategorySection } from '@/components/home/CategorySection';
 import type { Category, Product, Slider } from '@/lib/api-types';
-import { getSiteCategories, getSiteSettings } from '@/lib/settings';
+import { getServerApiUrl, getSiteCategories, getSiteSettings } from '@/lib/settings';
 import { toCardProduct } from '@/lib/utils';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 function isProductDiscounted(p: Product): boolean {
   const hasDiscountPrice = Boolean(
@@ -21,10 +19,11 @@ function isProductDiscounted(p: Product): boolean {
 
 async function getHomeData(categories: Category[]) {
   try {
+    const apiUrl = getServerApiUrl();
     const [slidersRes, discountRes, productsRes] = await Promise.all([
-      fetch(`${API_URL}/sliders/active`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/products?hasDiscount=true&limit=20`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/products?limit=100`, { next: { revalidate: 60 } }),
+      fetch(`${apiUrl}/sliders/active`, { next: { revalidate: 60 } }),
+      fetch(`${apiUrl}/products?hasDiscount=true&limit=20`, { next: { revalidate: 60 } }),
+      fetch(`${apiUrl}/products?limit=100`, { next: { revalidate: 60 } }),
     ]);
 
     const sliders = slidersRes.ok ? (await slidersRes.json()).data : [];

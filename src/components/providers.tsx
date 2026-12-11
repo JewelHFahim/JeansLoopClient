@@ -10,12 +10,14 @@ import type { Category, SiteSettings } from '@/lib/api-types';
 interface ProvidersProps {
   children: React.ReactNode;
   initialSettings?: SiteSettings;
+  hasLiveSettings?: boolean;
   initialCategories?: Category[];
 }
 
 export function Providers({
   children,
   initialSettings,
+  hasLiveSettings = false,
   initialCategories,
 }: ProvidersProps) {
   const [queryClient] = useState(() => {
@@ -28,8 +30,10 @@ export function Providers({
         },
       },
     });
-    if (initialSettings) {
-      client.setQueryData(['site-settings'], initialSettings);
+    if (initialSettings && hasLiveSettings) {
+      client.setQueryData(['site-settings'], initialSettings, {
+        updatedAt: Date.now() - 35 * 1000,
+      });
     }
     if (initialCategories && initialCategories.length > 0) {
       client.setQueryData(['categories'], initialCategories);
